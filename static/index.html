@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlightDW Air Operations Intelligence - Trung Tâm Giám Sát & Điều Hành Hàng Không</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            tvlk: {
+              blue: '#0194F3',
+              blueHover: '#007CE8',
+              blueDark: '#0264C8',
+              blueDeep: '#073E75',
+              blueLight: '#EBF5FF',
+              blueSoft: '#F2F9FF',
+              orange: '#FF5E1F',
+              orangeHover: '#E0480C',
+              orangeLight: '#FFF2EB',
+              canvas: '#F7F9FA',
+              card: '#FFFFFF',
+              dark: '#1C2430',
+              muted: '#687176',
+              border: '#E5E7EB',
+            }
+          },
+          boxShadow: {
+            'tvlk-sm': '0 1px 3px rgba(3, 18, 26, 0.05), 0 1px 2px rgba(3, 18, 26, 0.03)',
+            'tvlk-md': '0 4px 16px rgba(3, 18, 26, 0.08)',
+            'tvlk-lg': '0 12px 32px rgba(3, 18, 26, 0.12)',
+            'tvlk-widget': '0 10px 30px -5px rgba(1, 148, 243, 0.2), 0 4px 12px rgba(0, 0, 0, 0.06)',
+            'tvlk-orange': '0 4px 14px rgba(255, 94, 31, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    :root {
+      --tvlk-primary: #0194F3;
+      --tvlk-orange: #FF5E1F;
+    }
+    body {
+      background-color: #F7F9FA;
+      color: #1C2430;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .sticky-table-header th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #F8FAFC;
+    }
+    .tab-active {
+      color: #0194F3;
+      border-bottom: 3px solid #0194F3;
+      font-weight: 700;
+    }
+    .tab-inactive {
+      color: #687176;
+      border-bottom: 3px solid transparent;
+      font-weight: 500;
+    }
+    .tab-inactive:hover {
+      color: #0194F3;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans flex flex-col antialiased bg-[#F7F9FA] text-[#1C2430]">
+
+  <!-- ================= 1. TOP HEADER ================= -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-40 shadow-sm transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      
+      <!-- Brand Logo in Traveloka Signature Styling -->
+      <a href="#" class="flex items-center gap-3 group">
+        <!-- Traveloka Bird/Plane Emblem in Cyan-Blue Circle -->
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#0194F3] to-[#0264C8] shadow-md flex items-center justify-center shrink-0 text-white relative overflow-hidden group-hover:scale-105 transition-transform duration-200">
+          <div class="absolute -top-1 -right-1 w-5 h-5 bg-[#FF5E1F] rounded-full opacity-90 blur-[1px]"></div>
+          <!-- Traveloka Swift Bird / Airplane icon -->
+          <svg class="w-6 h-6 text-white transform -rotate-12 relative z-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+          </svg>
+        </div>
+        
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#0194F3] font-sans">
+              flight<span class="text-[#FF5E1F]">dw</span>
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EBF5FF] text-[#0194F3] border border-[#BAE6FD] font-mono tracking-wide">
+              STAR SCHEMA BI
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium hidden sm:block">
+            Trung Tâm Phân Tích &amp; Điều Hành Lịch Bay Quốc Gia (460.000 Chuyến)
+          </p>
+        </div>
+      </a>
+
+      <!-- Right Header Utilities: Zulu Time, Live Node Status & Export JSON CTA -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Live Zulu / UTC Clock -->
+        <div class="px-3 py-1.5 rounded-xl bg-slate-50 text-slate-700 border border-slate-200 text-xs font-mono flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-[#0194F3]"></i>
+          <span id="atcTime" class="tracking-wide font-semibold">--:--:-- UTC</span>
+        </div>
+
+        <!-- SQL Server Live Node -->
+        <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>SQL Server Live</span>
+        </div>
+
+        <!-- Primary Export JSON Button in Traveloka Orange -->
+        <button onclick="exportJsonData()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#FF5E1F] hover:bg-[#E0480C] text-white text-xs font-bold transition-all shadow-tvlk-orange active:scale-95 cursor-pointer">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Xuất JSON</span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- ================= 2. TRAVELOKA PRODUCT NAVIGATION RIBBON ================= -->
+    <div class="bg-white border-t border-slate-100 shadow-sm overflow-x-auto custom-scroll">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-6 min-w-max text-xs sm:text-sm">
+        
+        <a href="#section-overview" onclick="scrollToSection('section-overview')" class="flex items-center gap-2 py-3 px-2 tab-active transition-all cursor-pointer">
+          <i data-lucide="plane-takeoff" class="w-4 h-4 text-[#0194F3]"></i>
+          <span>Flashcard Chỉ Số (KPI)</span>
+        </a>
+
+        <a href="#section-destinations" onclick="scrollToSection('section-destinations')" class="flex items-center gap-2 py-3 px-2 tab-inactive transition-all cursor-pointer">
+          <i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i>
+          <span>Siêu Cảng Bay &amp; Điểm Đến</span>
+        </a>
+
+        <a href="#section-charts" onclick="scrollToSection('section-charts')" class="flex items-center gap-2 py-3 px-2 tab-inactive transition-all cursor-pointer">
+          <i data-lucide="trending-up" class="w-4 h-4 text-slate-400"></i>
+          <span>Xu Hướng &amp; Đỉnh Dịch 2020</span>
+        </a>
+
+        <a href="#section-charts" onclick="scrollToSection('section-charts')" class="flex items-center gap-2 py-3 px-2 tab-inactive transition-all cursor-pointer">
+          <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
+          <span>Khung Giờ &amp; Rủi Ro</span>
+        </a>
+
+        <a href="#section-charts" onclick="scrollToSection('section-charts')" class="flex items-center gap-2 py-3 px-2 tab-inactive transition-all cursor-pointer">
+          <i data-lucide="users" class="w-4 h-4 text-slate-400"></i>
+          <span>Liên Minh Code-Share</span>
+        </a>
+
+        <a href="#section-explorer" onclick="scrollToSection('section-explorer')" class="flex items-center gap-2 py-3 px-2 tab-inactive transition-all cursor-pointer">
+          <i data-lucide="table" class="w-4 h-4 text-slate-400"></i>
+          <span>Tra Cứu Fact_Flight</span>
+          <span class="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-sky-100 text-[#0194F3] font-bold">460K</span>
+        </a>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 3. TRAVELOKA HERO BANNER WITH PHOTOGRAPHIC BACKGROUND ================= -->
+  <section class="relative text-white pt-10 pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden shadow-inner">
+    
+    <!-- High-Resolution Photographic Aviation Background with Traveloka Blue Gradient Overlay -->
+    <div class="absolute inset-0 z-0">
+      <img 
+        src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=80" 
+        alt="Aviation Flight Commercial Airplane In Clouds" 
+        class="w-full h-full object-cover object-center filter brightness-95 transform scale-105 transition-transform duration-1000"
+      />
+      <!-- Traveloka Signature Blue Gradient Overlay for High Readability -->
+      <div class="absolute inset-0 bg-gradient-to-r from-[#0194F3]/90 via-[#007CE8]/85 to-[#0264C8]/92 backdrop-blur-[1px]"></div>
+      
+      <!-- Subtle SVG flight curve vectors -->
+      <svg class="absolute inset-0 w-full h-full opacity-15 pointer-events-none" viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none" stroke="white" stroke-width="2">
+        <path d="M0,150 Q250,50 500,180 T1000,120" stroke-dasharray="8 8" />
+        <path d="M0,220 Q350,90 700,200 T1000,160" stroke-dasharray="12 12" />
+      </svg>
+    </div>
+
+    <div class="max-w-7xl mx-auto relative z-10 space-y-6">
+      
+      <!-- Banner Headline -->
+      <div class="max-w-3xl space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold border border-white/30 shadow-sm">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+          <span>Hệ Thống Phân Tích &amp; Giám Sát Lịch Bay Thông Minh</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white font-sans drop-shadow-sm">
+          Tra cứu &amp; Giám sát dữ liệu vận hành chuyến bay
+        </h1>
+        <p class="text-xs sm:text-sm text-sky-50 font-medium leading-relaxed drop-shadow-sm">
+          Toàn cảnh 460.000 chuyến bay thương mại Hoa Kỳ (2018 - 2022) trên 379 sân bay trọng điểm (ATL, ORD, DFW, DEN, CLT...). Giám sát nguy cơ chậm hủy dây chuyền và so sánh hiệu quả liên minh Code-Share.
+        </p>
+      </div>
+
+      <!-- ================= 4. THE SIGNATURE TRAVELOKA BOOKING / SEARCH CARD ================= -->
+      <div class="bg-white rounded-2xl shadow-tvlk-widget p-5 sm:p-6 text-slate-800 border border-slate-100 relative">
+        
+        <!-- Top Row: Quick Preset Filter Chips -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0194F3]"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Bộ Lọc Vận Hành Nhanh:</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#0194F3] text-white hover:bg-[#007CE8] transition-all shadow-sm cursor-pointer">
+              Toàn Bộ Năm (2018-2022)
+            </button>
+            <button onclick="setFastYear('2020')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-all cursor-pointer flex items-center gap-1">
+              <span>⚠️ Đỉnh Dịch 2020</span>
+            </button>
+            <button onclick="setFastYear('2022')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer flex items-center gap-1">
+              <span>✈️ Phục Hồi 2022</span>
+            </button>
+            <button onclick="setFastAirline('AA')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-[#0194F3] border border-slate-200 transition-all cursor-pointer">
+              American (AA)
+            </button>
+            <button onclick="setFastAirline('DL')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-[#0194F3] border border-slate-200 transition-all cursor-pointer">
+              Delta (DL)
+            </button>
+            <button onclick="setFastAirline('UA')" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 hover:bg-sky-50 hover:text-[#0194F3] border border-slate-200 transition-all cursor-pointer">
+              United (UA)
+            </button>
+          </div>
+        </div>
+
+        <!-- Main Search Inputs Grid -->
+        <div class="pt-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          
+          <!-- Box 1: Year Selector (Traveloka Departure Date style) -->
+          <div class="lg:col-span-5 bg-[#F2F3F3] hover:bg-[#EBF5FF] border border-slate-200 hover:border-[#0194F3] rounded-2xl p-4 transition-all group">
+            <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 group-hover:text-[#0194F3]">
+              <i data-lucide="calendar" class="w-4 h-4 text-[#0194F3]"></i>
+              <span class="uppercase tracking-wider">NĂM KHẢO SÁT DỮ LIỆU</span>
+            </div>
+            <div class="mt-1.5">
+              <select id="selYear" onchange="applyGlobalFilters()" class="w-full bg-transparent font-extrabold text-base sm:text-lg text-slate-900 focus:outline-none cursor-pointer">
+                <option value="" class="font-normal text-slate-800">TẤT CẢ CÁC NĂM (2018 - 2022)</option>
+              </select>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1 font-medium">Giai đoạn bình thường &amp; đại dịch</div>
+          </div>
+
+          <!-- Center Swap / Reset Circle Button -->
+          <div class="lg:col-span-1 flex items-center justify-center">
+            <button onclick="resetFilters()" class="w-11 h-11 rounded-full bg-white border border-slate-300 shadow-md hover:bg-sky-50 text-[#0194F3] flex items-center justify-center transition-all cursor-pointer group" title="Đặt lại bộ lọc về mặc định">
+              <i data-lucide="arrow-left-right" class="w-4 h-4 group-hover:rotate-180 transition-transform duration-300"></i>
+            </button>
+          </div>
+
+          <!-- Box 2: Airline Carrier Selector (Traveloka Destination/Airline style) -->
+          <div class="lg:col-span-4 bg-[#F2F3F3] hover:bg-[#EBF5FF] border border-slate-200 hover:border-[#0194F3] rounded-2xl p-4 transition-all group">
+            <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500 group-hover:text-[#0194F3]">
+              <i data-lucide="plane" class="w-4 h-4 text-[#0194F3]"></i>
+              <span class="uppercase tracking-wider">HÃNG HÀNG KHÔNG KHAI THÁC</span>
+            </div>
+            <div class="mt-1.5">
+              <select id="selAirline" onchange="applyGlobalFilters()" class="w-full bg-transparent font-extrabold text-base sm:text-lg text-slate-900 focus:outline-none cursor-pointer">
+                <option value="" class="font-normal text-slate-800">TẤT CẢ HÃNG BAY (ALL CARRIERS)</option>
+              </select>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1 font-medium">22 Hãng hàng không Hoa Kỳ</div>
+          </div>
+
+          <!-- Big Traveloka Search Button (Carrot Orange) -->
+          <div class="lg:col-span-2 flex flex-col justify-center">
+            <button onclick="applyGlobalFilters()" class="w-full bg-[#FF5E1F] hover:bg-[#E0480C] text-white font-extrabold px-6 py-4 rounded-2xl shadow-tvlk-orange hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer text-sm sm:text-base active:scale-95">
+              <i data-lucide="search" class="w-5 h-5"></i>
+              <span>Tìm Kiếm</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Search Box Footer Note & Reset Action -->
+        <div class="pt-4 mt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-[#0194F3] shrink-0"></i>
+            <span>Dữ liệu Fact_Flight (460.000 dòng) được truy vấn trực tiếp với SQLite Indexing tối ưu.</span>
+          </div>
+          <button onclick="resetFilters()" class="text-[#0194F3] hover:underline font-bold flex items-center gap-1 self-start sm:self-auto cursor-pointer">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Đặt lại bộ lọc</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 5. MAIN CONTENT AREA ================= -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10 flex-1">
+
+    <!-- ================= 5A. 4 TRAVELOKA-STYLED KPI FLASHCARDS WITH PHOTOGRAPHY ================= -->
+    <section id="section-overview" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-[#0194F3]"></span>
+            Flashcard Chỉ Số Vận Hành Cốt Lõi (Operational Key Metrics)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Giám sát sản lượng, tỷ lệ hủy chuyến rủi ro cao và mạng lưới đường bay</p>
+        </div>
+        <span class="text-xs font-mono text-slate-500 bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm self-start sm:self-auto">
+          Audit: 100% Star Schema Fact_Flight
+        </span>
+      </div>
+
+      <!-- 4 Rich Flashcards with High-Resolution Photography Header -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <!-- Flashcard 1: Tổng chuyến bay (Plane Taking Off) -->
+        <div class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg transition-all duration-300 flex flex-col justify-between group">
+          <!-- Flashcard Photo Header -->
+          <div class="relative h-32 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1542296332-2e4473faf563?auto=format&fit=crop&w=600&q=80" 
+              alt="Fleet Flights" 
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent"></div>
+            
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-lg bg-[#0194F3] text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                <i data-lucide="plane-takeoff" class="w-3 h-3"></i>
+                22 HÃNG BAY
+              </span>
+            </div>
+
+            <div class="absolute bottom-2.5 left-3 right-3 text-white">
+              <span class="text-xs font-bold uppercase tracking-wider text-sky-200 font-mono">TỔNG CHUYẾN BAY</span>
+            </div>
+          </div>
+
+          <!-- Flashcard Body -->
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span id="kpiTotal" class="text-3xl font-extrabold font-mono text-slate-900 tracking-tight">--</span>
+                <span class="text-xs font-bold text-slate-500">chuyến</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1 font-medium">Toàn bộ lịch bay thương mại đã xác thực</p>
+            </div>
+            
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px] font-medium text-emerald-700">
+                <span class="flex items-center gap-1.5">
+                  <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
+                  Lịch bay đã ghi nhận
+                </span>
+                <span class="font-mono font-bold text-slate-700">100% US DOT</span>
+              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-[#0194F3] h-full rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard 2: Chuyến bị hủy (Tarmac Weather Risk) -->
+        <div id="cardCancelled" class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg transition-all duration-300 flex flex-col justify-between group">
+          <!-- Flashcard Photo Header -->
+          <div class="relative h-32 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1520437358207-323b43b50729?auto=format&fit=crop&w=600&q=80" 
+              alt="Flight Cancellation Risk" 
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent"></div>
+            
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                <i data-lucide="alert-triangle" class="w-3 h-3"></i>
+                RỦI RO HỦY CHUYẾN
+              </span>
+            </div>
+
+            <div class="absolute bottom-2.5 left-3 right-3 text-white">
+              <span class="text-xs font-bold uppercase tracking-wider text-rose-200 font-mono">CHUYẾN BỊ HỦY (RISK)</span>
+            </div>
+          </div>
+
+          <!-- Flashcard Body -->
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-baseline gap-2.5">
+                <span id="kpiCancelled" class="text-3xl font-extrabold font-mono text-rose-600 tracking-tight">--</span>
+                <span id="kpiCancelRate" class="text-xs font-mono px-2.5 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700 border border-rose-200">--%</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1 font-medium">Tỷ lệ hủy do thời tiết, kỹ thuật &amp; dịch bệnh</p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px] font-medium">
+                <span id="cancelWarningText" class="text-slate-500 flex items-center gap-1.5">
+                  <i data-lucide="trending-up" class="w-3.5 h-3.5 text-rose-600"></i>
+                  Ngưỡng an toàn &le; 3.00%
+                </span>
+                <span class="text-[10px] font-mono text-slate-400">Baseline 3%</span>
+              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div id="cancelRateProgress" class="bg-rose-500 h-full rounded-full" style="width: 45%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard 3: Chuyển hướng (Flight Navigation in Sky) -->
+        <div class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg transition-all duration-300 flex flex-col justify-between group">
+          <!-- Flashcard Photo Header -->
+          <div class="relative h-32 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1517999144091-3d9dca6d1e43?auto=format&fit=crop&w=600&q=80" 
+              alt="Flight Diverted" 
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent"></div>
+            
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                <i data-lucide="compass" class="w-3 h-3"></i>
+                HẠ CÁNH DỰ BỊ
+              </span>
+            </div>
+
+            <div class="absolute bottom-2.5 left-3 right-3 text-white">
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-200 font-mono">CHUYỂN HƯỚNG (DIVERTED)</span>
+            </div>
+          </div>
+
+          <!-- Flashcard Body -->
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-baseline gap-2.5">
+                <span id="kpiDiverted" class="text-3xl font-extrabold font-mono text-amber-600 tracking-tight">--</span>
+                <span id="kpiDivertRate" class="text-xs font-mono px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-200">--%</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1 font-medium">Chuyển hướng an toàn tới cảng hàng không thay thế</p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+                <span class="flex items-center gap-1.5 text-amber-700">
+                  <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                  Đúng quy trình an toàn
+                </span>
+                <span class="font-mono text-slate-500">&le; 0.3% TB</span>
+              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-amber-500 h-full rounded-full" style="width: 15%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard 4: Mạng lưới đường bay (Runway & Terminal Hub Network) -->
+        <div class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg transition-all duration-300 flex flex-col justify-between group">
+          <!-- Flashcard Photo Header -->
+          <div class="relative h-32 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=600&q=80" 
+              alt="Airport Route Network" 
+              class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-900/30 to-transparent"></div>
+            
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm flex items-center gap-1">
+                <i data-lucide="globe-2" class="w-3 h-3"></i>
+                379 SÂN BAY
+              </span>
+            </div>
+
+            <div class="absolute bottom-2.5 left-3 right-3 text-white">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-200 font-mono">MẠNG LƯỚI ĐƯỜNG BAY</span>
+            </div>
+          </div>
+
+          <!-- Flashcard Body -->
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span id="kpiRoutes" class="text-3xl font-extrabold font-mono text-emerald-700 tracking-tight">--</span>
+                <span class="text-xs font-bold text-slate-500">chặng</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1 font-medium">Cặp kết nối sân bay xuất phát - hạ cánh</p>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 font-medium">
+                <span class="flex items-center gap-1.5 text-emerald-700">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                  Cặp sân bay Đi - Đến
+                </span>
+                <span class="font-mono font-bold text-slate-700">379 Sân Bay</span>
+              </div>
+              <div class="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-emerald-600 h-full rounded-full" style="width: 85%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 5B. TRAVELOKA DESTINATION & AIRPORT HUB FLASHCARDS ================= -->
+    <section id="section-destinations" class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-[#FF5E1F]"></span>
+            Siêu Cảng Bay &amp; Trục Bay Trọng Điểm (Featured Aviation Hub Flashcards)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Nhấp vào thẻ flashcard bất kỳ để lọc ngay lịch bay và dữ liệu vận hành liên quan</p>
+        </div>
+        <span class="text-xs text-[#0194F3] font-bold flex items-center gap-1">
+          <span>Khám phá 379 Sân Bay</span>
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </span>
+      </div>
+
+      <!-- 6 Traveloka Destination / Route Cards with Real Photos & Interactive Filter -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- Destination Card 1: Atlanta (ATL) -->
+        <div onclick="filterByAirport('ATL')" class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between">
+          <div class="relative h-44 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1575917649705-5b59aaa12e6b?auto=format&fit=crop&w=600&q=80" 
+              alt="Atlanta Hartsfield-Jackson Hub" 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-md">
+                ATL &bull; Atlanta
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2.5 py-1 rounded-full bg-[#0194F3] text-white text-[10px] font-bold shadow-md">
+                TOP 1 SẢN LƯỢNG
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 text-white">
+              <h3 class="text-base font-extrabold text-white">Hartsfield-Jackson Atlanta</h3>
+              <p class="text-[11px] text-sky-200">Đại bản doanh Delta Air Lines &bull; Cửa ngõ bận rộn nhất thế giới</p>
+            </div>
+          </div>
+          <div class="p-4 flex items-center justify-between text-xs border-t border-slate-50">
+            <span class="text-slate-500 font-medium">Hơn 30.000 chuyến bay ghi nhận</span>
+            <span class="text-[#0194F3] font-bold group-hover:underline flex items-center gap-1">
+              Xem chuyến bay <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Destination Card 2: Chicago O'Hare (ORD) -->
+        <div onclick="filterByAirport('ORD')" class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between">
+          <div class="relative h-44 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1494522855154-9297ac14b55f?auto=format&fit=crop&w=600&q=80" 
+              alt="Chicago O'Hare" 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-md">
+                ORD &bull; Chicago
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2.5 py-1 rounded-full bg-[#0194F3] text-white text-[10px] font-bold shadow-md">
+                DUAL HUB UA / AA
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 text-white">
+              <h3 class="text-base font-extrabold text-white">Chicago O'Hare International</h3>
+              <p class="text-[11px] text-sky-200">Trung tâm liên kết Bờ Đông - Bờ Tây &bull; Mạng lưới 8 đường băng</p>
+            </div>
+          </div>
+          <div class="p-4 flex items-center justify-between text-xs border-t border-slate-50">
+            <span class="text-slate-500 font-medium">Mật độ cao &bull; Trục bay chính</span>
+            <span class="text-[#0194F3] font-bold group-hover:underline flex items-center gap-1">
+              Xem chuyến bay <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Destination Card 3: Dallas/Fort Worth (DFW) -->
+        <div onclick="filterByAirport('DFW')" class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between">
+          <div class="relative h-44 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=600&q=80" 
+              alt="Dallas Fort Worth Mega Hub" 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-md">
+                DFW &bull; Dallas
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2.5 py-1 rounded-full bg-[#0194F3] text-white text-[10px] font-bold shadow-md">
+                MEGA HUB AMERICAN
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 text-white">
+              <h3 class="text-base font-extrabold text-white">Dallas / Fort Worth International</h3>
+              <p class="text-[11px] text-sky-200">Trung tâm vận hành khổng lồ của American Airlines tại Texas</p>
+            </div>
+          </div>
+          <div class="p-4 flex items-center justify-between text-xs border-t border-slate-50">
+            <span class="text-slate-500 font-medium">Trung tâm trung chuyển miền Nam</span>
+            <span class="text-[#0194F3] font-bold group-hover:underline flex items-center gap-1">
+              Xem chuyến bay <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Destination Card 4: Kahului ➔ Honolulu (OGG - HNL Hawaii Route) -->
+        <div onclick="filterByAirport('OGG')" class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between">
+          <div class="relative h-44 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" 
+              alt="Hawaii Islands Route" 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-md">
+                OGG &bull; Kahului (Hawaii)
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-bold shadow-md animate-pulse">
+                ⚠️ ĐỈNH HỦY 23.36%
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 text-white">
+              <h3 class="text-base font-extrabold text-white">Chặng Bay Đảo Hawaii (OGG ✈ HNL)</h3>
+              <p class="text-[11px] text-rose-200">Đứng đầu Top 10 rủi ro hủy chuyến cao nhất mùa dịch COVID-19</p>
+            </div>
+          </div>
+          <div class="p-4 flex items-center justify-between text-xs border-t border-slate-50">
+            <span class="text-rose-600 font-bold">1.037 chuyến bị hủy trong dịch</span>
+            <span class="text-[#FF5E1F] font-bold group-hover:underline flex items-center gap-1">
+              Phân tích rủi ro <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Destination Card 5: Denver (DEN) -->
+        <div onclick="filterByAirport('DEN')" class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between">
+          <div class="relative h-44 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1619856699906-09e1f58c98b1?auto=format&fit=crop&w=600&q=80" 
+              alt="Denver International Hub" 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-md">
+                DEN &bull; Denver
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2.5 py-1 rounded-full bg-[#0194F3] text-white text-[10px] font-bold shadow-md">
+                ROCKY HUB
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 text-white">
+              <h3 class="text-base font-extrabold text-white">Denver International (DEN)</h3>
+              <p class="text-[11px] text-sky-200">Sân bay có diện tích lớn nhất Hoa Kỳ &bull; Trung tâm Southwest / UA</p>
+            </div>
+          </div>
+          <div class="p-4 flex items-center justify-between text-xs border-t border-slate-50">
+            <span class="text-slate-500 font-medium">Cửa ngõ miền Tây nước Mỹ</span>
+            <span class="text-[#0194F3] font-bold group-hover:underline flex items-center gap-1">
+              Xem chuyến bay <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </div>
+
+        <!-- Destination Card 6: New York JFK / LGA -->
+        <div onclick="filterByAirport('JFK')" class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 overflow-hidden hover:shadow-tvlk-lg hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col justify-between">
+          <div class="relative h-44 w-full overflow-hidden bg-slate-100">
+            <img 
+              src="https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=600&q=80" 
+              alt="New York JFK" 
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+            <div class="absolute top-3 left-3">
+              <span class="px-2.5 py-1 rounded-full bg-white/95 text-slate-900 text-xs font-bold shadow-md">
+                JFK &bull; New York
+              </span>
+            </div>
+            <div class="absolute top-3 right-3">
+              <span class="px-2.5 py-1 rounded-full bg-[#0194F3] text-white text-[10px] font-bold shadow-md">
+                EAST COAST HUB
+              </span>
+            </div>
+            <div class="absolute bottom-3 left-3 right-3 text-white">
+              <h3 class="text-base font-extrabold text-white">John F. Kennedy (JFK / LGA)</h3>
+              <p class="text-[11px] text-sky-200">Vùng trời kiểm soát không lưu bận rộn bậc nhất bờ Đông</p>
+            </div>
+          </div>
+          <div class="p-4 flex items-center justify-between text-xs border-t border-slate-50">
+            <span class="text-slate-500 font-medium">Trục kết nối quốc tế trọng yếu</span>
+            <span class="text-[#0194F3] font-bold group-hover:underline flex items-center gap-1">
+              Xem chuyến bay <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ================= 5C. CHARTS COMPOSITION (TRAVELOKA PALETTE) ================= -->
+    <section id="section-charts" class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-[#FF5E1F]"></span>
+            Phân Tích Đa Chiều &amp; Giám Sát Rủi Ro Vận Hành
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Biểu đồ trực quan hóa sản lượng, cú sốc dịch bệnh COVID-19, khung giờ cao điểm và đối tác Code-Share</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-mono px-3 py-1 rounded-xl bg-sky-50 text-[#0194F3] font-bold border border-sky-200">
+            Real-time Analytics
+          </span>
+        </div>
+      </div>
+
+      <!-- 1. HERO CHART: Monthly Trend Combined (Full Width) -->
+      <div class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 p-6 flex flex-col hover:shadow-tvlk-lg transition-shadow">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-sky-50 text-[#0194F3] flex items-center justify-center">
+                <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+              </div>
+              <h3 class="font-extrabold text-base text-slate-900 tracking-tight">
+                Xu Hướng Sản Lượng &amp; Cú Sốc Tỷ Lệ Hủy Chuyến (2018 - 2022)
+              </h3>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+              Cột màu Xanh Traveloka: Sản lượng chuyến bay hàng tháng (Trục trái) &bull; Đường màu Đỏ/Cam: Tỷ lệ hủy chuyến % (Trục phải)
+            </p>
+          </div>
+
+          <!-- COVID Shockwave Callout Badge -->
+          <div class="flex items-center gap-2 self-start lg:self-auto">
+            <div class="px-3.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-mono font-bold flex items-center gap-2 shadow-sm">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse"></span>
+              <span>ĐỈNH DỊCH 04/2020: 46.17% HỦY CHUYẾN</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart Canvas Container -->
+        <div class="relative h-[360px] w-full">
+          <canvas id="canvasMonthlyTrend"></canvas>
+        </div>
+        
+        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 font-medium">
+          <div class="flex items-center gap-4">
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded bg-[#0194F3]"></span>
+              Sản lượng chuyến bay (Traveloka Blue)
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-1.5 rounded bg-rose-600"></span>
+              Tỷ lệ hủy chuyến (%)
+            </span>
+          </div>
+          <span class="font-mono text-slate-400">Nguồn: Dim_Month &bull; Fact_CodeShareMonthly</span>
+        </div>
+      </div>
+
+      <!-- 2. TWO-COLUMN OPERATIONAL INSIGHTS: Timeblock Congestion & Top 10 High-Risk Routes -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Chart 2: Timeblock Cancel Rate Area Chart -->
+        <div class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 p-6 flex flex-col hover:shadow-tvlk-lg transition-shadow">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#0194F3]"></span>
+                Tỷ Lệ Hủy Theo Khung Giờ Cất Cánh (24 Giờ)
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Hiệu ứng trễ dây chuyền tích lũy đạt đỉnh vào khung giờ tối (18h - 21h)</p>
+            </div>
+            <div class="w-8 h-8 rounded-lg bg-sky-50 text-[#0194F3] border border-sky-100 flex items-center justify-center">
+              <i data-lucide="clock" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="relative h-[320px] w-full">
+            <canvas id="canvasTimeblock"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Top 10 Routes Bar Chart -->
+        <div class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 p-6 flex flex-col hover:shadow-tvlk-lg transition-shadow">
+          <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#FF5E1F]"></span>
+                Top 10 Chặng Bay Nguy Cơ Hủy Cao Nhất
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Xếp hạng theo tỷ lệ hủy chuyến (Chặng bay có sản lượng &ge; 150 chuyến)</p>
+            </div>
+            <div class="w-8 h-8 rounded-lg bg-orange-50 text-[#FF5E1F] border border-orange-100 flex items-center justify-center">
+              <i data-lucide="navigation" class="w-4 h-4"></i>
+            </div>
+          </div>
+          <div class="relative h-[320px] w-full">
+            <canvas id="canvasTopRoutes"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3. CODE-SHARE COMPARISON CHART -->
+      <div class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 p-6 flex flex-col hover:shadow-tvlk-lg transition-shadow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+          <div>
+            <h3 class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+              Đánh Giá Hiệu Quả Liên Minh Code-Share: Hãng Mẹ vs Đối Tác
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              So sánh tỷ lệ hủy khi tự bay (Xanh Traveloka) so với khi nhượng quyền cho đối tác regional/outsourced bay (Cam Traveloka)
+            </p>
+          </div>
+          <span class="text-xs font-mono text-slate-500 bg-slate-50 px-3 py-1 rounded-lg border border-slate-200 self-start sm:self-auto">
+            Chỉ số cam kết SLA
+          </span>
+        </div>
+        <div class="relative h-[320px] w-full">
+          <canvas id="canvasCodeshare"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ================= 5D. FLIGHT EXPLORER (TRAVELOKA FLIGHT TICKETS VIEW) ================= -->
+    <section id="section-explorer" class="bg-white rounded-2xl shadow-tvlk-md border border-slate-100 p-6 space-y-4">
+
+      <!-- Table Header & Filter Toolbar -->
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0194F3] border border-sky-100 flex items-center justify-center">
+              <i data-lucide="plane" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 tracking-tight">
+                Tra Cứu Lịch Bay Chi Tiết (Fact_Flight Raw Telemetry)
+              </h3>
+              <p class="text-xs text-slate-500">Nguồn dữ liệu thực tế từ 460.000 chuyến bay thương mại, hỗ trợ lọc và tìm kiếm tức thì</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls: Status Filter, Search Input, Prominent Traveloka Export JSON Button -->
+        <div class="flex flex-wrap items-center gap-3">
+          
+          <!-- Status Filter Dropdown -->
+          <div class="relative">
+            <select id="tableStatusFilter" onchange="refreshFlightTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0194F3] transition-all cursor-pointer">
+              <option value="">Tất cả trạng thái</option>
+              <option value="completed">Đã hoàn thành</option>
+              <option value="cancelled">Bị hủy chuyến</option>
+              <option value="diverted">Chuyển hướng</option>
+            </select>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative w-64">
+            <input type="text" id="tableSearchInput" oninput="debounceSearch()" placeholder="Tìm mã sân bay, chuyến bay..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0194F3] transition-all">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+          </div>
+
+          <!-- PROMINENT EXPORT JSON BUTTON (Traveloka Orange) -->
+          <button onclick="exportJsonData()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold text-white bg-[#FF5E1F] hover:bg-[#E0480C] transition-all shadow-tvlk-orange active:scale-95 cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Xuất File JSON</span>
+          </button>
+
+        </div>
+      </div>
+
+      <!-- Table Container with Sticky Header -->
+      <div class="overflow-x-auto rounded-xl border border-slate-200 custom-scroll max-h-[580px]">
+        <table class="w-full text-left text-xs">
+          <thead class="sticky-table-header text-slate-600 uppercase tracking-wider font-bold border-b border-slate-200 shadow-sm text-[11px]">
+            <tr>
+              <th class="px-4 py-3.5 text-[#0194F3] font-mono font-bold">MÃ CHUYẾN</th>
+              <th class="px-4 py-3.5 font-semibold">NGÀY BAY</th>
+              <th class="px-4 py-3.5 font-semibold">HÃNG (BÁN / KHAI THÁC)</th>
+              <th class="px-4 py-3.5 font-semibold">SÂN BAY ĐI</th>
+              <th class="px-4 py-3.5 font-semibold">SÂN BAY ĐẾN</th>
+              <th class="px-4 py-3.5 font-semibold">KHUNG GIỜ</th>
+              <th class="px-4 py-3.5 font-semibold">CỰ LY</th>
+              <th class="px-4 py-3.5 text-center font-semibold">TRẠNG THÁI</th>
+            </tr>
+          </thead>
+          <tbody id="tableFlightBody" class="divide-y divide-slate-100 font-medium">
+            <!-- Dynamically populated rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls (Traveloka Style) -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 pt-3 border-t border-slate-100">
+        <div id="tableCounter" class="font-mono text-slate-600">Đang tải dữ liệu...</div>
+        <div class="flex items-center gap-2">
+          <button id="btnPrev" onclick="changePage(-1)" class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-slate-700 hover:bg-slate-50 font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm cursor-pointer flex items-center gap-1">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>Trước</span>
+          </button>
+          <span id="pageSpan" class="px-4 py-2 bg-sky-50 border border-sky-200 rounded-xl font-mono font-bold text-[#0194F3]">
+            1 / 1
+          </span>
+          <button id="btnNext" onclick="changePage(1)" class="px-4 py-2 bg-white border border-slate-300 rounded-xl text-slate-700 hover:bg-slate-50 font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm cursor-pointer flex items-center gap-1">
+            <span>Sau</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ================= 6. TRAVELOKA STYLE FOOTER ================= -->
+  <footer class="mt-auto bg-[#073E75] text-white py-10 px-4 sm:px-6 lg:px-8 border-t border-sky-900">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-white/10 text-xs text-sky-100">
+      
+      <!-- Col 1: About FlightDW -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-[#0194F3] flex items-center justify-center text-white font-bold">
+            <i data-lucide="plane" class="w-4 h-4"></i>
+          </div>
+          <span class="text-base font-extrabold tracking-tight text-white">
+            flight<span class="text-[#FF5E1F]">dw</span>
+          </span>
+        </div>
+        <p class="leading-relaxed text-sky-200/90">
+          Nền tảng phân tích và giám sát vận hành hàng không thương mại. Ứng dụng mô hình Kho dữ liệu Star Schema phục vụ quản trị rủi ro và ra quyết định.
+        </p>
+      </div>
+
+      <!-- Col 2: Data Sources -->
+      <div class="space-y-2">
+        <div class="font-bold text-white uppercase tracking-wider text-[11px]">Nguồn Dữ Liệu</div>
+        <ul class="space-y-1.5 text-sky-200">
+          <li>&bull; US DOT Bureau of Transportation Statistics</li>
+          <li>&bull; 460.000 Chuyến bay (2018 - 2022)</li>
+          <li>&bull; 379 Sân bay thương mại</li>
+          <li>&bull; 22 Hãng hàng không chính thức</li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Architecture & Tech -->
+      <div class="space-y-2">
+        <div class="font-bold text-white uppercase tracking-wider text-[11px]">Công Nghệ &amp; Kiến Trúc</div>
+        <ul class="space-y-1.5 text-sky-200">
+          <li>&bull; FastAPI Web Framework (Python 3)</li>
+          <li>&bull; SQLite3 DW Optimized Storage</li>
+          <li>&bull; Tailwind CSS &amp; Lucide Icons</li>
+          <li>&bull; Chart.js Telemetry Visualizations</li>
+        </ul>
+      </div>
+
+      <!-- Col 4: Trust & Verification -->
+      <div class="space-y-2">
+        <div class="font-bold text-white uppercase tracking-wider text-[11px]">Cam Kết Dữ Liệu</div>
+        <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1">
+          <div class="flex items-center gap-1.5 text-emerald-400 font-bold">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>DỮ LIỆU ĐÃ XÁC THỰC</span>
+          </div>
+          <p class="text-[11px] text-sky-200/80">Khớp 100% với báo cáo tổng hợp và cấu trúc kho dữ liệu Star Schema.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Copyright -->
+    <div class="max-w-7xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-sky-300/80">
+      <div>&copy; 2026 FlightDW Aviation Intelligence &bull; Format thiết kế theo tiêu chuẩn Traveloka UI/UX</div>
+      <div class="font-mono text-[11px]">Mã phiên bản: FlightDW v2.2.0-Traveloka</div>
+    </div>
+  </footer>
+
+  <!-- ================= 7. JAVASCRIPT LOGIC (100% PRESERVED & ENHANCED) ================= -->
+  <script>
+    lucide.createIcons();
+
+    // Live UTC Clock
+    function updateClock() {
+      const now = new Date();
+      const el = document.getElementById('atcTime');
+      if (el) el.textContent = now.toUTCString().slice(17, 25) + ' UTC';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    let activeTab = 'overview';
+    function switchTab(tabId) {
+      activeTab = tabId;
+      scrollToSection(`section-${tabId}`);
+    }
+
+    // Fast Preset Filter Helpers
+    function setFastYear(yr) {
+      const sel = document.getElementById('selYear');
+      if (sel) {
+        sel.value = yr;
+        applyGlobalFilters();
+      }
+    }
+
+    function setFastAirline(code) {
+      const sel = document.getElementById('selAirline');
+      if (sel) {
+        sel.value = code;
+        applyGlobalFilters();
+      }
+    }
+
+    // Interactive Airport Quick Filter from Destination Flashcards
+    function filterByAirport(code) {
+      const sc = document.getElementById('tableSearchInput');
+      if (sc) {
+        sc.value = code;
+        scrollToSection('section-explorer');
+        pageNum = 1;
+        refreshFlightTable();
+      }
+    }
+
+    let chartMonthlyInst = null;
+    let chartTopRoutesInst = null;
+    let chartTimeblockInst = null;
+    let chartCodeshareInst = null;
+
+    let pageNum = 1;
+    let pageSize = 15;
+    let searchDebounce = null;
+
+    // Load Filters
+    async function initFilters() {
+      try {
+        const res = await fetch('/api/filters');
+        const data = await res.json();
+        const ySel = document.getElementById('selYear');
+        if (ySel) {
+          while (ySel.options.length > 1) ySel.remove(1);
+          data.years.forEach(y => {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = `Năm ${y}`;
+            opt.className = "text-slate-900 font-bold";
+            ySel.appendChild(opt);
+          });
+        }
+
+        const aSel = document.getElementById('selAirline');
+        if (aSel) {
+          while (aSel.options.length > 1) aSel.remove(1);
+          data.airlines.forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a.code;
+            opt.textContent = `${a.code} (Hãng ID ${a.key})`;
+            opt.className = "text-slate-900 font-bold";
+            aSel.appendChild(opt);
+          });
+        }
+      } catch (e) {
+        console.error("Lỗi khởi tạo bộ lọc:", e);
+      }
+    }
+
+    // Refresh KPI & All Visuals
+    async function refreshData() {
+      const yEl = document.getElementById('selYear');
+      const aEl = document.getElementById('selAirline');
+      const year = yEl ? yEl.value : '';
+      const airline = aEl ? aEl.value : '';
+
+      let q = [];
+      if (year) q.push(`year=${year}`);
+      if (airline) q.push(`airline=${airline}`);
+      const qs = q.length ? '?' + q.join('&') : '';
+
+      // 1. Fetch KPIs
+      fetch(`/api/kpis${qs}`)
+        .then(r => r.json())
+        .then(k => {
+          const tEl = document.getElementById('kpiTotal');
+          if (tEl) tEl.textContent = k.total_flights.toLocaleString();
+
+          const cEl = document.getElementById('kpiCancelled');
+          if (cEl) cEl.textContent = k.cancelled.toLocaleString();
+
+          const crEl = document.getElementById('kpiCancelRate');
+          if (crEl) crEl.textContent = `${k.cancel_rate}%`;
+
+          const dEl = document.getElementById('kpiDiverted');
+          if (dEl) dEl.textContent = k.diverted.toLocaleString();
+
+          const drEl = document.getElementById('kpiDivertRate');
+          if (drEl) drEl.textContent = `${k.divert_rate}%`;
+
+          const rEl = document.getElementById('kpiRoutes');
+          if (rEl) rEl.textContent = k.total_routes.toLocaleString();
+
+          // Conditional Alert Highlight if cancellation rate > 3%
+          const cardCan = document.getElementById('cardCancelled');
+          const warnText = document.getElementById('cancelWarningText');
+          const progress = document.getElementById('cancelRateProgress');
+          if (cardCan && warnText) {
+            if (k.cancel_rate > 3.0) {
+              cardCan.classList.add('border-rose-400', 'bg-rose-50/40');
+              warnText.innerHTML = `<span class="text-rose-600 font-bold flex items-center gap-1"><i data-lucide="alert-octagon" class="w-3.5 h-3.5"></i> VƯỢT NGƯỠNG AN TOÀN (&gt; 3.0%)</span>`;
+              if (progress) progress.style.width = Math.min(100, k.cancel_rate * 2) + '%';
+            } else {
+              cardCan.classList.remove('border-rose-400', 'bg-rose-50/40');
+              warnText.innerHTML = `<span class="text-emerald-700 font-medium flex items-center gap-1"><i data-lucide="check" class="w-3.5 h-3.5"></i> Trong ngưỡng an toàn (&le; 3.0%)</span>`;
+              if (progress) progress.style.width = Math.min(100, k.cancel_rate * 2) + '%';
+            }
+            lucide.createIcons();
+          }
+        })
+        .catch(err => console.error("Lỗi fetch KPIs:", err));
+
+      // 2. Monthly Trend Mixed Chart
+      fetch(`/api/monthly-trend${qs}`)
+        .then(r => r.json())
+        .then(renderMonthlyChart)
+        .catch(err => console.error("Lỗi fetch monthly-trend:", err));
+
+      // 3. Top Routes
+      fetch(`/api/top-routes${qs}`)
+        .then(r => r.json())
+        .then(renderTopRoutesChart)
+        .catch(err => console.error("Lỗi fetch top-routes:", err));
+
+      // 4. Timeblock
+      fetch(`/api/timeblocks`)
+        .then(r => r.json())
+        .then(renderTimeblockChart)
+        .catch(err => console.error("Lỗi fetch timeblocks:", err));
+
+      // 5. Codeshare
+      fetch(`/api/codeshare`)
+        .then(r => r.json())
+        .then(renderCodeshareChart)
+        .catch(err => console.error("Lỗi fetch codeshare:", err));
+    }
+
+    // Render Mixed Composed Chart: Bar (Volume - Traveloka Blue) + Line (Cancel Rate - Traveloka Orange / Rose)
+    function renderMonthlyChart(data) {
+      const labels = data.map(d => d.month);
+      const volumes = data.map(d => d.total);
+      const rates = data.map(d => d.cancel_rate);
+
+      if (chartMonthlyInst) chartMonthlyInst.destroy();
+      const canvas = document.getElementById('canvasMonthlyTrend');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      
+      chartMonthlyInst = new Chart(ctx, {
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Tỷ Lệ Hủy Chuyến (%)',
+              data: rates,
+              borderColor: '#FF5E1F', // Traveloka Orange
+              backgroundColor: 'rgba(255, 94, 31, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              fill: true,
+              yAxisID: 'y1',
+              pointBackgroundColor: '#FF5E1F',
+              pointBorderColor: '#ffffff',
+              pointBorderWidth: 2,
+              pointRadius: (ctx) => {
+                const idx = ctx.dataIndex;
+                return labels[idx] === '2020-04' ? 8 : 3.5;
+              },
+              pointHoverRadius: 9
+            },
+            {
+              type: 'bar',
+              label: 'Sản Lượng Chuyến Bay',
+              data: volumes,
+              backgroundColor: 'rgba(1, 148, 243, 0.85)', // Traveloka Azure Blue
+              hoverBackgroundColor: 'rgba(1, 148, 243, 1)',
+              borderRadius: 6,
+              yAxisID: 'y'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: {
+            mode: 'index',
+            intersect: false
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { 
+                color: '#1C2430', 
+                font: { family: 'Plus Jakarta Sans', size: 12, weight: '600' },
+                usePointStyle: true,
+                padding: 15
+              }
+            },
+            tooltip: {
+              backgroundColor: '#1C2430',
+              titleColor: '#FF5E1F',
+              titleFont: { family: 'Plus Jakarta Sans', weight: '700', size: 12 },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              borderColor: '#0194F3',
+              borderWidth: 1,
+              padding: 10,
+              boxPadding: 4,
+              callbacks: {
+                label: function(context) {
+                  let label = context.dataset.label || '';
+                  if (label) label += ': ';
+                  if (context.parsed.y !== null) {
+                    if (context.datasetIndex === 0) {
+                      label += context.parsed.y + '%';
+                      if (labels[context.dataIndex] === '2020-04') {
+                        label += ' (Đỉnh dịch COVID-19)';
+                      }
+                    } else {
+                      label += context.parsed.y.toLocaleString() + ' chuyến';
+                    }
+                  }
+                  return label;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#687176', font: { family: 'JetBrains Mono', size: 10 }, maxRotation: 45 },
+              grid: { color: 'rgba(226, 232, 240, 0.6)' }
+            },
+            y: {
+              position: 'left',
+              ticks: { 
+                color: '#0194F3', 
+                font: { family: 'JetBrains Mono', size: 10 },
+                callback: v => v >= 1000 ? (v / 1000) + 'k' : v
+              },
+              grid: { color: 'rgba(226, 232, 240, 0.6)' },
+              title: { display: true, text: 'SẢN LƯỢNG CHUYẾN', color: '#0194F3', font: { family: 'Plus Jakarta Sans', size: 10, weight: 'bold' } }
+            },
+            y1: {
+              position: 'right',
+              ticks: { color: '#FF5E1F', font: { family: 'JetBrains Mono', size: 10 }, callback: v => v + '%' },
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'TỶ LỆ HỦY (%)', color: '#FF5E1F', font: { family: 'Plus Jakarta Sans', size: 10, weight: 'bold' } }
+            }
+          }
+        }
+      });
+    }
+
+    // Top 10 Routes Horizontal Bar Chart (Ranking - Traveloka Warm Coral/Orange)
+    function renderTopRoutesChart(data) {
+      const labels = data.map(d => d.route);
+      const rates = data.map(d => d.cancel_rate);
+
+      if (chartTopRoutesInst) chartTopRoutesInst.destroy();
+      const canvas = document.getElementById('canvasTopRoutes');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      
+      chartTopRoutesInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Tỷ Lệ Hủy (%)',
+            data: rates,
+            backgroundColor: 'rgba(255, 94, 31, 0.85)', // Traveloka Orange
+            hoverBackgroundColor: 'rgba(255, 94, 31, 1)',
+            borderRadius: 6,
+            barPercentage: 0.75
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1C2430',
+              titleColor: '#FF5E1F',
+              titleFont: { family: 'Plus Jakarta Sans', weight: 'bold', size: 12 },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              borderColor: '#FF5E1F',
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  const item = data[idx];
+                  return `${item.route} (${item.origin_city} ✈ ${item.dest_city})`;
+                },
+                label: (ctx) => {
+                  const item = data[ctx.dataIndex];
+                  return ` Tỷ lệ hủy: ${item.cancel_rate}% (${item.cancelled.toLocaleString()} / ${item.total.toLocaleString()} chuyến)`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { 
+              title: { 
+                display: true, 
+                text: 'TỶ LỆ HỦY CHUYẾN (%)', 
+                color: '#FF5E1F', 
+                font: { family: 'Plus Jakarta Sans', size: 10, weight: 'bold' } 
+              },
+              ticks: { 
+                color: '#687176', 
+                font: { family: 'JetBrains Mono', size: 10 }, 
+                callback: (v) => v + '%' 
+              }, 
+              grid: { color: 'rgba(226, 232, 240, 0.6)' } 
+            },
+            y: { 
+              ticks: { 
+                color: '#1C2430', 
+                font: { family: 'JetBrains Mono', weight: '700', size: 11 }
+              }, 
+              grid: { display: false } 
+            }
+          }
+        }
+      });
+    }
+
+    // Timeblock Area Chart (Traveloka Sky Blue)
+    function renderTimeblockChart(data) {
+      const labels = data.map(d => d.timeblock);
+      const rates = data.map(d => d.cancel_rate);
+
+      if (chartTimeblockInst) chartTimeblockInst.destroy();
+      const canvas = document.getElementById('canvasTimeblock');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      
+      chartTimeblockInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Tỷ Lệ Hủy (%)',
+            data: rates,
+            borderColor: '#0194F3', // Traveloka Azure Blue
+            backgroundColor: 'rgba(1, 148, 243, 0.12)',
+            fill: true,
+            borderWidth: 2.5,
+            tension: 0.35,
+            pointBackgroundColor: '#0194F3',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 1.5,
+            pointRadius: 4,
+            pointHoverRadius: 7
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { 
+              display: false 
+            },
+            tooltip: {
+              backgroundColor: '#1C2430',
+              titleColor: '#0194F3',
+              bodyFont: { family: 'JetBrains Mono' },
+              borderColor: '#0194F3',
+              borderWidth: 1,
+              callbacks: {
+                label: ctx => ` Tỷ lệ hủy: ${ctx.raw}% (${data[ctx.dataIndex].cancelled}/${data[ctx.dataIndex].total} chuyến)`
+              }
+            }
+          },
+          scales: {
+            x: { 
+              ticks: { color: '#687176', font: { family: 'JetBrains Mono', size: 9 }, maxRotation: 90 }, 
+              grid: { color: 'rgba(226, 232, 240, 0.6)' } 
+            },
+            y: { 
+              ticks: { color: '#0194F3', font: { family: 'JetBrains Mono', size: 10 }, callback: v => v + '%' }, 
+              grid: { color: 'rgba(226, 232, 240, 0.6)' } 
+            }
+          }
+        }
+      });
+    }
+
+    // Codeshare Comparison Chart (Traveloka Blue vs Orange)
+    function renderCodeshareChart(data) {
+      const labels = data.map(d => d.airline);
+      const ownRates = data.map(d => d.own_cancel_rate || 0);
+      const partnerRates = data.map(d => d.partner_cancel_rate || 0);
+
+      if (chartCodeshareInst) chartCodeshareInst.destroy();
+      const canvas = document.getElementById('canvasCodeshare');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      
+      chartCodeshareInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Hãng Tự Khai Thác (Own Carrier %)',
+              data: ownRates,
+              backgroundColor: 'rgba(1, 148, 243, 0.85)', // Traveloka Azure Blue
+              hoverBackgroundColor: 'rgba(1, 148, 243, 1)',
+              borderRadius: 6
+            },
+            {
+              label: 'Đối Tác Khai Thác (Partner %)',
+              data: partnerRates,
+              backgroundColor: 'rgba(255, 94, 31, 0.85)', // Traveloka Orange
+              hoverBackgroundColor: 'rgba(255, 94, 31, 1)',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { 
+              position: 'top',
+              labels: { 
+                color: '#1C2430', 
+                font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 },
+                usePointStyle: true,
+                padding: 15
+              } 
+            },
+            tooltip: {
+              backgroundColor: '#1C2430',
+              titleColor: '#0194F3',
+              bodyFont: { family: 'JetBrains Mono' },
+              borderColor: '#0194F3',
+              borderWidth: 1,
+              callbacks: {
+                label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}%`
+              }
+            }
+          },
+          scales: {
+            x: { 
+              ticks: { color: '#1C2430', font: { family: 'JetBrains Mono', weight: 'bold', size: 11 } }, 
+              grid: { display: false } 
+            },
+            y: { 
+              ticks: { color: '#687176', font: { family: 'JetBrains Mono', size: 10 }, callback: v => v + '%' }, 
+              grid: { color: 'rgba(226, 232, 240, 0.6)' } 
+            }
+          }
+        }
+      });
+    }
+
+    // Refresh Table (Traveloka Flight Results Styling)
+    async function refreshFlightTable() {
+      const stEl = document.getElementById('tableStatusFilter');
+      const scEl = document.getElementById('tableSearchInput');
+      const yEl = document.getElementById('selYear');
+      const aEl = document.getElementById('selAirline');
+
+      const status = stEl ? stEl.value : '';
+      const search = scEl ? scEl.value : '';
+      const year = yEl ? yEl.value : '';
+      const airline = aEl ? aEl.value : '';
+
+      let q = [`page=${pageNum}`, `limit=${pageSize}`];
+      if (status) q.push(`status=${status}`);
+      if (search) q.push(`search=${encodeURIComponent(search)}`);
+      if (year) q.push(`year=${year}`);
+      if (airline) q.push(`airline=${airline}`);
+
+      const tbody = document.getElementById('tableFlightBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = Array(5).fill(0).map(() => `
+        <tr class="animate-pulse border-b border-slate-100">
+          <td class="px-4 py-3"><div class="h-4 bg-slate-200 rounded w-16"></div></td>
+          <td class="px-4 py-3"><div class="h-4 bg-slate-200 rounded w-20"></div></td>
+          <td class="px-4 py-3"><div class="h-4 bg-slate-200 rounded w-24"></div></td>
+          <td class="px-4 py-3"><div class="h-4 bg-slate-200 rounded w-28"></div></td>
+          <td class="px-4 py-3"><div class="h-4 bg-slate-200 rounded w-28"></div></td>
+          <td class="px-4 py-3"><div class="h-4 bg-slate-200 rounded w-16"></div></td>
+          <td class="px-4 py-3"><div class="h-4 bg-slate-200 rounded w-14"></div></td>
+          <td class="px-4 py-3 text-center"><div class="h-6 bg-slate-200 rounded-full w-24 mx-auto"></div></td>
+        </tr>
+      `).join('');
+
+      try {
+        const res = await fetch(`/api/flights?${q.join('&')}`);
+        const data = await res.json();
+
+        if (!data.items || data.items.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="text-center py-12 text-slate-400 font-mono">KHÔNG CÓ CHUYẾN BAY PHÙ HỢP VỚI BỘ LỌC HIỆN TẠI</td></tr>`;
+          const tc = document.getElementById('tableCounter');
+          if (tc) tc.textContent = 'Hiển thị 0 kết quả';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        data.items.forEach(row => {
+          let badge = '';
+          if (row.status === 'Completed') {
+            badge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Hoàn Thành</span>`;
+          } else if (row.status === 'Cancelled') {
+            badge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 shadow-sm animate-pulse"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Đã Hủy</span>`;
+          } else {
+            badge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 shadow-sm"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Chuyển Hướng</span>`;
+          }
+
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-sky-50/50 transition-colors border-b border-slate-100 group";
+          tr.innerHTML = `
+            <td class="px-4 py-3.5 font-bold font-mono text-[#0194F3] flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#0194F3]"></span>
+              ${row.flight_no}
+            </td>
+            <td class="px-4 py-3.5 text-slate-600 font-mono">${row.date}</td>
+            <td class="px-4 py-3.5 text-slate-900 font-semibold">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-mono text-[11px]">${row.airline}</span>
+            </td>
+            <td class="px-4 py-3.5 text-slate-700 font-medium">
+              <span class="font-bold text-slate-900">${row.origin_code}</span> 
+              <span class="text-slate-500 text-[11px]">(${row.origin.split('(')[1] || ''}</span>
+            </td>
+            <td class="px-4 py-3.5 text-slate-700 font-medium">
+              <span class="font-bold text-slate-900">${row.dest_code}</span> 
+              <span class="text-slate-500 text-[11px]">(${row.dest.split('(')[1] || ''}</span>
+            </td>
+            <td class="px-4 py-3.5 text-slate-500 font-mono">${row.dep_time}</td>
+            <td class="px-4 py-3.5 text-slate-500 font-mono">${row.distance}</td>
+            <td class="px-4 py-3.5 text-center">${badge}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const start = (data.page - 1) * data.limit + 1;
+        const end = Math.min(data.page * data.limit, data.total_records);
+        const tc = document.getElementById('tableCounter');
+        if (tc) tc.textContent = `Hiển thị ${start.toLocaleString()} - ${end.toLocaleString()} trong tổng số ${data.total_records.toLocaleString()} chuyến`;
+
+        const ps = document.getElementById('pageSpan');
+        if (ps) ps.textContent = `${data.page} / ${data.total_pages.toLocaleString()}`;
+
+        const bp = document.getElementById('btnPrev');
+        if (bp) bp.disabled = data.page <= 1;
+
+        const bn = document.getElementById('btnNext');
+        if (bn) bn.disabled = data.page >= data.total_pages;
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-rose-500 font-medium">Lỗi kết nối khi tải dữ liệu lịch bay</td></tr>`;
+      }
+    }
+
+    function changePage(delta) {
+      pageNum += delta;
+      refreshFlightTable();
+    }
+
+    function debounceSearch() {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        pageNum = 1;
+        refreshFlightTable();
+      }, 350);
+    }
+
+    function applyGlobalFilters() {
+      pageNum = 1;
+      refreshData();
+      refreshFlightTable();
+    }
+
+    function resetFilters() {
+      const y = document.getElementById('selYear');
+      if (y) y.value = '';
+      const a = document.getElementById('selAirline');
+      if (a) a.value = '';
+      const st = document.getElementById('tableStatusFilter');
+      if (st) st.value = '';
+      const sc = document.getElementById('tableSearchInput');
+      if (sc) sc.value = '';
+      pageNum = 1;
+      refreshData();
+      refreshFlightTable();
+    }
+
+    async function exportJsonData() {
+      const y = document.getElementById('selYear');
+      const a = document.getElementById('selAirline');
+      const year = y ? y.value : '';
+      const airline = a ? a.value : '';
+      let q = ['limit=1000'];
+      if (year) q.push(`year=${year}`);
+      if (airline) q.push(`airline=${airline}`);
+
+      const res = await fetch(`/api/flights?${q.join('&')}`);
+      const json = await res.json();
+      const blob = new Blob([JSON.stringify(json.items, null, 2)], { type: 'application/json' });
+      const dlLink = document.createElement('a');
+      dlLink.href = URL.createObjectURL(blob);
+      dlLink.download = `FlightDW_Traveloka_Export_${Date.now()}.json`;
+      dlLink.click();
+    }
+
+    // Initialize Page
+    initFilters();
+    refreshData();
+    refreshFlightTable();
+  </script>
+</body>
+</html>

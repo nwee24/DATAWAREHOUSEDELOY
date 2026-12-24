@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlightDW Analytics - Trung Tâm Điều Hành & Phân Tích Lịch Bay</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            vna: {
+              teal: '#005f6e',
+              tealDark: '#004c58',
+              tealDeep: '#003e48',
+              tealLight: '#007b8e',
+              gold: '#d4af37',
+              goldLight: '#e6ca65',
+              softTeal: '#e8f6f8',
+            }
+          },
+          boxShadow: {
+            'bento': '0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02)',
+            'floating': '0 20px 40px -15px rgba(0, 95, 110, 0.15), 0 0 25px rgba(0, 0, 0, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f1f5f9; /* Slate 100 */
+      color: #0f172a;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Iconic Arch image frame */
+    .arch-card {
+      border-radius: 90px 90px 20px 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.35);
+      border: 3px solid rgba(255, 255, 255, 0.7);
+    }
+    .glow-pill {
+      box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+    }
+    /* Sticky Table Header */
+    .sticky-table-header th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans flex antialiased bg-slate-100 text-slate-800">
+
+  <!-- ================= 1. FIXED LEFT SIDEBAR (Iconic Deep Teal #005f6e) ================= -->
+  <aside id="appSidebar" class="w-64 bg-[#005f6e] text-white flex flex-col justify-between shrink-0 fixed inset-y-0 left-0 z-50 shadow-2xl select-none transition-all duration-300">
+    <div>
+      <!-- Top Brand with Golden Wings Motif & Collapse Toggle -->
+      <div class="h-20 flex items-center justify-between px-5 border-b border-white/10 bg-[#004c58]/80 relative">
+        <div class="flex items-center gap-3 overflow-hidden">
+          <!-- Golden Emblem Icon -->
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-400/20 to-amber-300/40 border border-amber-300/50 flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L14.4 7.2L20 8L15.8 12.1L17 17.6L12 14.8L7 17.6L8.2 12.1L4 8L9.6 7.2L12 2Z" opacity="0.3"/>
+              <path d="M12 4L13.5 7.5L17.2 8.1L14.4 10.8L15.2 14.5L12 12.6L8.8 14.5L9.6 10.8L6.8 8.1L10.5 7.5L12 4Z"/>
+              <circle cx="12" cy="19" r="1.5"/>
+            </svg>
+          </div>
+          <div class="sidebar-text-label transition-opacity duration-200">
+            <div class="font-extrabold text-sm tracking-wider uppercase text-white flex items-center gap-1">
+              FLIGHT<span class="text-amber-300">DW</span>
+              <span class="text-[9px] px-1 py-0.2 rounded bg-amber-400/20 text-amber-200 border border-amber-300/30 font-mono">BI</span>
+            </div>
+            <p class="text-[10px] text-teal-100/70 tracking-tight">Cổng Điều Hành Bay</p>
+          </div>
+        </div>
+
+        <!-- Sidebar Collapse Toggle Button -->
+        <button id="sidebarToggleBtn" onclick="toggleSidebar()" class="w-6 h-6 rounded-md bg-[#003e48] hover:bg-[#00343d] border border-white/15 flex items-center justify-center text-teal-200 transition-all shrink-0" title="Thu gọn / Mở rộng sidebar">
+          <i id="sidebarToggleIcon" data-lucide="chevron-left" class="w-3.5 h-3.5 transition-transform duration-300"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Menu Items -->
+      <nav class="px-3 py-4 space-y-1 text-xs">
+        <a href="#section-overview" onclick="scrollToSection('section-overview')" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white font-semibold bg-white/15 border border-white/10 shadow-sm transition-all group" title="Tổng quan">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 text-amber-300 shrink-0"></i>
+          <span class="sidebar-text-label">Tổng quan</span>
+          <span class="ml-auto w-1.5 h-1.5 rounded-full bg-amber-300 sidebar-text-label"></span>
+        </a>
+
+        <a href="#section-charts" onclick="scrollToSection('section-charts')" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-all font-medium group" title="Phân tích rủi ro">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-teal-200 shrink-0"></i>
+          <span class="sidebar-text-label">Phân tích rủi ro</span>
+        </a>
+
+        <a href="#section-charts" onclick="scrollToSection('section-charts')" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-all font-medium group" title="Đối tác Code-Share">
+          <i data-lucide="git-fork" class="w-4 h-4 text-teal-200 shrink-0"></i>
+          <span class="sidebar-text-label">Đối tác Code-Share</span>
+        </a>
+
+        <a href="#section-charts" onclick="scrollToSection('section-charts')" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-all font-medium group" title="Khung giờ cất cánh">
+          <i data-lucide="clock" class="w-4 h-4 text-teal-200 shrink-0"></i>
+          <span class="sidebar-text-label">Khung giờ cất cánh</span>
+        </a>
+
+        <a href="#section-explorer" onclick="scrollToSection('section-explorer')" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/90 hover:text-white hover:bg-white/10 transition-all font-medium group" title="Tra cứu dữ liệu">
+          <i data-lucide="database" class="w-4 h-4 text-teal-200 shrink-0"></i>
+          <span class="sidebar-text-label">Tra cứu dữ liệu</span>
+        </a>
+
+        <!-- Glowing Pill: Dữ liệu trực tuyến 24/7 -->
+        <div class="pt-3">
+          <button onclick="scrollToSection('section-explorer')" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-full bg-gradient-to-r from-[#004753] to-[#007082] hover:from-[#003d47] hover:to-[#006272] border border-cyan-400/50 text-white text-xs font-bold transition-all shadow-md glow-pill overflow-hidden" title="Dữ liệu trực tuyến 24/7">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-300 shrink-0"></i>
+            <span class="sidebar-text-label whitespace-nowrap">Dữ liệu trực tuyến</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Status Card -->
+    <div class="p-4 border-t border-white/10 bg-[#004753]/60 overflow-hidden">
+      <div class="rounded-2xl p-3 bg-white/10 border border-white/10 backdrop-blur-sm text-center">
+        <p class="text-[10px] font-bold uppercase tracking-wider text-amber-200 font-mono sidebar-text-label">KHO DỮ LIỆU FLIGHTDW</p>
+        <p class="text-[11px] text-teal-100 font-semibold mt-0.5 sidebar-text-label">460,000 Chuyến bay</p>
+        <div class="mt-2 flex gap-1.5">
+          <button onclick="exportJsonData()" class="flex-1 py-1 px-2 rounded-lg bg-white/20 hover:bg-white/30 text-[10px] font-bold text-white transition-colors" title="Xuất file JSON">
+            <span class="sidebar-text-label">Xuất JSON</span>
+            <i data-lucide="download" class="w-3 h-3 mx-auto hidden sidebar-icon-only"></i>
+          </button>
+          <button onclick="resetFilters()" class="flex-1 py-1 px-2 rounded-lg bg-[#003842] hover:bg-[#002f37] text-[10px] font-bold text-teal-200 transition-colors" title="Làm mới bộ lọc">
+            <span class="sidebar-text-label">Làm mới</span>
+            <i data-lucide="rotate-ccw" class="w-3 h-3 mx-auto hidden sidebar-icon-only"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= 2. MAIN CONTENT WRAPPER ================= -->
+  <div id="mainContentWrapper" class="ml-64 flex-1 flex flex-col min-h-screen transition-all duration-300">
+
+    <!-- Top Sticky Header Bar with Live Clock & Status -->
+    <header class="h-16 bg-white/95 border-b border-slate-200/80 sticky top-0 z-30 px-8 flex items-center justify-between backdrop-blur-md shadow-sm">
+      <div class="flex items-center gap-3">
+        <div class="p-2 rounded-xl bg-[#005f6e]/10 text-[#005f6e]">
+          <i data-lucide="plane" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h2 id="sectionTitle" class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            Hệ Thống Phân Tích & Điều Hành Lịch Bay Quốc Gia
+          </h2>
+          <p class="text-[11px] text-slate-500">Giám sát 460.000 chuyến bay, an toàn khai thác và đối tác code-share</p>
+        </div>
+      </div>
+
+      <!-- Live Clock & Status Badge -->
+      <div class="flex items-center gap-4">
+        <div class="px-3.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-700 flex items-center gap-2 shadow-inner">
+          <i data-lucide="clock" class="w-3.5 h-3.5 text-[#005f6e]"></i>
+          <span id="atcTime">--:--:-- UTC</span>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> SQL Server Live
+        </span>
+      </div>
+    </header>
+
+    <!-- ================= 3. HERO BANNER SECTION (Scenic Sunset & Top US Hubs) ================= -->
+    <div class="relative bg-gradient-to-r from-[#003e48] via-[#005f6e] to-[#0284c7] text-white pt-10 pb-28 px-10 overflow-hidden shadow-inner">
+      <!-- Background scenic overlay mimicking Europe canal / sunset aviation scenery -->
+      <div class="absolute inset-0 opacity-25 mix-blend-overlay bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=1920&auto=format&fit=crop');"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-[#003e48] via-transparent to-transparent opacity-85"></div>
+
+      <!-- Flying Airplane Silhouette in Sky -->
+      <div class="absolute top-6 left-1/3 flex items-center gap-2 opacity-75">
+        <i data-lucide="plane" class="w-6 h-6 text-white transform -rotate-12"></i>
+        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent to-white/60"></div>
+      </div>
+
+      <div class="max-w-6xl mx-auto relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <!-- Left: Carousel Slide Indicator "01 / 02" & Arch Windows (Top Hubs) -->
+        <div class="flex items-center gap-6">
+          <!-- Slide Number Indicator matching image -->
+          <div class="flex flex-col items-center">
+            <span class="text-2xl font-black font-mono text-white tracking-wider leading-none">01</span>
+            <div class="w-[2px] h-10 bg-white/40 my-1 relative">
+              <div class="w-[2px] h-5 bg-amber-300 absolute top-0 left-0"></div>
+            </div>
+            <span class="text-xs font-bold font-mono text-white/50 tracking-wider">02</span>
+          </div>
+
+          <!-- Two Arch Windows matching actual Top Hubs in the FlightDW dataset -->
+          <div class="flex items-center gap-4">
+            <!-- Arch 1: Atlanta (ATL) - Busiest Hub in Dataset (25,966 flights) -->
+            <div class="w-32 h-44 arch-card bg-slate-800 relative group cursor-pointer" title="Atlanta Hartsfield-Jackson (ATL) - 25.966 chuyến bay">
+              <img src="https://images.unsplash.com/photo-1575917649705-5b59aaa12e6b?q=80&w=400&auto=format&fit=crop" alt="Atlanta (ATL)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-2.5">
+                <span class="text-[9px] font-mono font-bold text-amber-300 uppercase tracking-wider">Top 1 Hub</span>
+                <span class="text-[11px] font-bold text-white drop-shadow">Atlanta (ATL)</span>
+                <span class="text-[9px] text-teal-200/90 font-mono">25.966 chuyến</span>
+              </div>
+            </div>
+
+            <!-- Arch 2: Chicago (ORD) - Central Midwest Transit Hub (18,880 flights) -->
+            <div class="w-32 h-44 arch-card bg-slate-800 relative group cursor-pointer" title="Chicago O'Hare (ORD) - 18.880 chuyến bay">
+              <img src="https://images.unsplash.com/photo-1494522855154-9297ac14b55f?q=80&w=400&auto=format&fit=crop" alt="Chicago (ORD)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-2.5">
+                <span class="text-[9px] font-mono font-bold text-sky-300 uppercase tracking-wider">Top 2 Hub</span>
+                <span class="text-[11px] font-bold text-white drop-shadow">Chicago (ORD)</span>
+                <span class="text-[9px] text-teal-200/90 font-mono">18.880 chuyến</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Headline & CTA Button matching image -->
+        <div class="text-left lg:text-right space-y-3">
+          <p class="text-xs font-bold uppercase tracking-widest text-teal-200/90 font-mono">
+            KHO DỮ LIỆU HÀNG KHÔNG HOA KỲ (US DOT)
+          </p>
+          <h1 class="text-3xl lg:text-4xl font-extrabold text-white tracking-tight uppercase leading-tight drop-shadow-md">
+            PHÂN TÍCH 460.000 CHUYẾN BAY
+          </h1>
+          <p class="text-xs text-teal-100/90 font-medium max-w-md lg:ml-auto">
+            Giám sát 379 sân bay trọng điểm (ATL, ORD, DFW, JFK...), 22 hãng hàng không và phát hiện rủi ro hủy chuyến theo thời gian thực.
+          </p>
+          <div>
+            <button onclick="scrollToSection('section-charts')" class="inline-flex items-center gap-2 px-6 py-2 rounded-full border border-white/70 text-white hover:bg-white hover:text-[#005f6e] text-xs font-bold transition-all shadow-md backdrop-blur-sm">
+              <span>Khám phá ngay</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= 4. FLOATING BOOKING / FILTER WIDGET (Overlapping Hero) ================= -->
+    <div class="max-w-6xl w-full mx-auto px-6 -mt-16 relative z-20">
+      <div class="bg-white rounded-3xl shadow-floating border border-slate-200/90 overflow-hidden">
+
+        <!-- Top Navigation Tabs -->
+        <div class="flex items-center border-b border-slate-200 px-6 overflow-x-auto custom-scroll text-xs font-semibold text-slate-500">
+          <button class="py-4 px-4 text-[#005f6e] border-b-2 border-[#005f6e] font-bold flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="filter" class="w-3.5 h-3.5 text-[#005f6e]"></i>
+            <span>Bộ lọc điều hành</span>
+          </button>
+          <button onclick="scrollToSection('section-overview')" class="py-4 px-4 hover:text-slate-800 transition-colors whitespace-nowrap">
+            Tổng quan KPI
+          </button>
+          <button onclick="scrollToSection('section-charts')" class="py-4 px-4 hover:text-slate-800 transition-colors whitespace-nowrap">
+            Xu hướng tháng (COVID)
+          </button>
+          <button onclick="scrollToSection('section-charts')" class="py-4 px-4 hover:text-slate-800 transition-colors whitespace-nowrap">
+            Khung giờ & Chặng bay
+          </button>
+          <button onclick="scrollToSection('section-explorer')" class="py-4 px-4 hover:text-slate-800 transition-colors whitespace-nowrap">
+            Tra cứu lịch bay
+          </button>
+        </div>
+
+        <!-- Inside Booking Console -->
+        <div class="p-6 space-y-4">
+          <!-- Fast Preset Filter Chips -->
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Bộ lọc nhanh:</span>
+            <button onclick="resetFilters()" class="px-3.5 py-1.5 rounded-full font-bold bg-[#e8f6f8] text-[#005f6e] border border-teal-200 hover:bg-teal-100/60 transition-all">
+              Tất cả các năm (2018 - 2022)
+            </button>
+            <button onclick="setFastYear('2020')" class="px-3 py-1.5 rounded-full font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 transition-all">
+              ⚠️ Đỉnh dịch 2020 (Shockwave)
+            </button>
+            <button onclick="setFastYear('2022')" class="px-3 py-1.5 rounded-full font-medium text-slate-600 hover:text-emerald-600 hover:bg-emerald-50 border border-slate-200 transition-all">
+              ✈️ Phục hồi 2022
+            </button>
+            <button onclick="setFastAirline('AA')" class="px-3 py-1.5 rounded-full font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 border border-slate-200 transition-all">
+              American (AA)
+            </button>
+            <button onclick="setFastAirline('DL')" class="px-3 py-1.5 rounded-full font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 border border-slate-200 transition-all">
+              Delta (DL)
+            </button>
+            <button onclick="setFastAirline('UA')" class="px-3 py-1.5 rounded-full font-medium text-slate-600 hover:text-sky-600 hover:bg-sky-50 border border-slate-200 transition-all">
+              United (UA)
+            </button>
+          </div>
+
+          <!-- Main Input Fields with Origin / Swap / Destination layout as in image -->
+          <div class="grid grid-cols-1 md:grid-cols-11 gap-3 items-center">
+
+            <!-- Field 1: Year (From Origin equivalent) -->
+            <div class="md:col-span-5 bg-slate-50 hover:bg-slate-100/70 border border-slate-200 rounded-2xl p-3.5 transition-colors shadow-inner">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#005f6e]"></i>
+                <span>Năm khảo sát dữ liệu</span>
+              </div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <select id="selYear" onchange="applyGlobalFilters()" class="w-full bg-transparent font-extrabold text-base lg:text-lg text-slate-900 focus:outline-none cursor-pointer">
+                  <option value="">TẤT CẢ (2018 - 2022)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Swap Button ⇄ matching the image center button -->
+            <div class="md:col-span-1 flex items-center justify-center">
+              <button onclick="resetFilters()" class="w-10 h-10 rounded-full bg-white border border-slate-300 hover:border-[#005f6e] hover:text-[#005f6e] text-slate-500 flex items-center justify-center shadow-sm hover:shadow transition-all group" title="Đặt lại bộ lọc về mặc định">
+                <i data-lucide="arrow-left-right" class="w-4 h-4 group-hover:rotate-180 transition-transform duration-300"></i>
+              </button>
+            </div>
+
+            <!-- Field 2: Airline Carrier (To Dest equivalent) -->
+            <div class="md:col-span-5 bg-slate-50 hover:bg-slate-100/70 border border-slate-200 rounded-2xl p-3.5 transition-colors shadow-inner">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                <i data-lucide="plane-takeoff" class="w-3.5 h-3.5 text-[#005f6e]"></i>
+                <span>Hãng hàng không (Carrier)</span>
+              </div>
+              <div class="mt-1 flex items-baseline justify-between">
+                <select id="selAirline" onchange="applyGlobalFilters()" class="w-full bg-transparent font-extrabold text-base lg:text-lg text-slate-900 focus:outline-none cursor-pointer">
+                  <option value="">TẤT CẢ HÃNG BAY (ALL CARRIERS)</option>
+                </select>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Quick Action Buttons Row -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <span class="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-[#005f6e]"></i>
+              Dữ liệu được truy vấn theo thời gian thực từ 460.000 bản ghi Fact_Flight
+            </span>
+            <div class="flex items-center gap-3">
+              <button onclick="resetFilters()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 border border-slate-200 transition-colors">
+                Đặt lại mặc định
+              </button>
+              <button onclick="applyGlobalFilters()" class="px-6 py-2 rounded-xl bg-[#005f6e] hover:bg-[#004c58] text-white text-xs font-bold transition-all shadow-md shadow-[#005f6e]/20">
+                Áp dụng bộ lọc
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ================= 5. MAIN DASHBOARD CONTENT ================= -->
+    <main class="max-w-6xl w-full mx-auto px-6 py-10 space-y-10 flex-1">
+
+      <!-- ================= 5A. 4 KPI BENTO CARDS ================= -->
+      <section id="section-overview" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-[#005f6e]"></span>
+            Chỉ Số Vận Hành Cốt Lõi (Key Performance Indicators)
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+          <!-- Card 1: Tổng chuyến bay -->
+          <div class="bg-white rounded-2xl shadow-bento border border-slate-200/80 p-5 hover:shadow-md transition-all group">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono">Tổng Chuyến Bay</span>
+              <div class="p-2.5 rounded-xl bg-teal-50 text-[#005f6e] group-hover:scale-110 transition-transform">
+                <i data-lucide="plane-takeoff" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="kpiTotal" class="text-3xl font-extrabold font-mono text-slate-900 tracking-tight">--</span>
+              <span class="text-xs font-medium text-slate-500">chuyến</span>
+            </div>
+            <div class="mt-2.5 text-xs text-slate-500 flex items-center gap-1.5 font-medium">
+              <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Lịch bay toàn quốc ghi nhận</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Chuyến bị hủy (Highlight red if rate > 3%) -->
+          <div id="cardCancelled" class="bg-white rounded-2xl shadow-bento border border-slate-200/80 p-5 hover:shadow-md transition-all group">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono">Chuyến Bị Hủy</span>
+              <div class="p-2.5 rounded-xl bg-rose-50 text-rose-600 group-hover:scale-110 transition-transform">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <span id="kpiCancelled" class="text-3xl font-extrabold font-mono text-rose-600 tracking-tight">--</span>
+              <span id="kpiCancelRate" class="text-xs font-mono px-2 py-0.5 rounded-full font-bold bg-rose-100 text-rose-700 border border-rose-200">--%</span>
+            </div>
+            <div class="mt-2.5 text-xs text-slate-500 flex items-center gap-1.5 font-medium">
+              <i data-lucide="trending-up" class="w-3.5 h-3.5 text-rose-600"></i>
+              <span id="cancelWarningText">Ngưỡng rủi ro cảnh báo > 3.00%</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Chuyển hướng -->
+          <div class="bg-white rounded-2xl shadow-bento border border-slate-200/80 p-5 hover:shadow-md transition-all group">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono">Chuyển Hướng</span>
+              <div class="p-2.5 rounded-xl bg-amber-50 text-amber-600 group-hover:scale-110 transition-transform">
+                <i data-lucide="compass" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2.5">
+              <span id="kpiDiverted" class="text-3xl font-extrabold font-mono text-amber-600 tracking-tight">--</span>
+              <span id="kpiDivertRate" class="text-xs font-mono px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-700 border border-amber-200">--%</span>
+            </div>
+            <div class="mt-2.5 text-xs text-slate-500 flex items-center gap-1.5 font-medium">
+              <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600"></i>
+              <span>Hạ cánh sân bay dự bị</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Đường bay đang khai thác -->
+          <div class="bg-white rounded-2xl shadow-bento border border-slate-200/80 p-5 hover:shadow-md transition-all group">
+            <div class="flex items-center justify-between text-slate-500 mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono">Đường Bay Khai Thác</span>
+              <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 group-hover:scale-110 transition-transform">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="kpiRoutes" class="text-3xl font-extrabold font-mono text-emerald-600 tracking-tight">--</span>
+              <span class="text-xs font-medium text-slate-500">chặng bay</span>
+            </div>
+            <div class="mt-2.5 text-xs text-slate-500 flex items-center gap-1.5 font-medium">
+              <i data-lucide="share-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Cặp sân bay Đi - Đến (Origin-Dest)</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= 5B. 2x2 CHARTS GRID ================= -->
+      <section id="section-charts" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 font-mono flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-[#005f6e]"></span>
+              Phân Tích Đa Chiều & Giám Sát Rủi Ro Vận Hành
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Biểu đồ trực quan hoá sản lượng, tỷ lệ hủy, khung giờ bay và đối tác code-share</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+          <!-- Chart 1: Combined Trend -->
+          <div class="bg-white rounded-2xl shadow-bento border border-slate-200/80 p-6 flex flex-col hover:shadow-md transition-shadow">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#005f6e]"></span>
+                  Xu Hướng Sản Lượng & Tỷ Lệ Hủy Chuyến Theo Tháng
+                </h4>
+                <p class="text-xs text-slate-500 mt-0.5">Cột sản lượng chuyến bay (Trục trái) & Đường tỷ lệ hủy % (Trục phải)</p>
+              </div>
+              <span class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold border border-rose-200/60 self-start sm:self-auto shadow-sm">
+                COVID 04/2020: 46.17%
+              </span>
+            </div>
+            <div class="relative h-[340px] w-full">
+              <canvas id="canvasMonthlyTrend"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Timeblock Cancel Rate -->
+          <div class="bg-white rounded-2xl shadow-bento border border-slate-200/80 p-6 flex flex-col hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                  Tỷ Lệ Hủy Theo Khung Giờ Cất Cánh Trong Ngày
+                </h4>
+                <p class="text-xs text-slate-500 mt-0.5">Tác động trễ dây chuyền dồn vào các khung giờ buổi tối (18h-21h)</p>
+              </div>
+              <span class="p-1.5 rounded-lg bg-slate-50 text-slate-600 border border-slate-200/60">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="relative h-[340px] w-full">
+              <canvas id="canvasTimeblock"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 3: Top 10 Routes -->
+          <div class="bg-white rounded-2xl shadow-bento border border-slate-200/80 p-6 flex flex-col hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  Top 10 Chặng Bay Có Nguy Cơ Hủy Cao Nhất
+                </h4>
+                <p class="text-xs text-slate-500 mt-0.5">Xếp hạng theo tỷ lệ hủy chuyến (Chặng có sản lượng ≥ 150 chuyến)</p>
+              </div>
+              <span class="p-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200/60">
+                <i data-lucide="navigation" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="relative h-[340px] w-full">
+              <canvas id="canvasTopRoutes"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 4: Codeshare Comparison -->
+          <div class="bg-white rounded-2xl shadow-bento border border-slate-200/80 p-6 flex flex-col hover:shadow-md transition-shadow">
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <div>
+                <h4 class="font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                  Đánh Giá Đối Tác Code-Share: Hãng Mẹ vs Đối Tác
+                </h4>
+                <p class="text-xs text-slate-500 mt-0.5">So sánh trách nhiệm hủy chuyến: Hãng tự bay (Xanh) vs Đối tác bay (Đỏ)</p>
+              </div>
+              <span class="p-1.5 rounded-lg bg-slate-50 text-slate-600 border border-slate-200/60">
+                <i data-lucide="users" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <div class="relative h-[340px] w-full">
+              <canvas id="canvasCodeshare"></canvas>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= 5C. FLIGHT EXPLORER (White Card with Data Table) ================= -->
+      <section id="section-explorer" class="bg-white rounded-3xl shadow-bento border border-slate-200/80 p-6 space-y-4">
+
+        <!-- Table Header & Controls -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="p-2 rounded-xl bg-teal-50 text-[#005f6e]">
+                <i data-lucide="table" class="w-5 h-5"></i>
+              </span>
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 tracking-tight">Tra Cứu Lịch Bay Chi Tiết (Fact_Flight)</h3>
+                <p class="text-xs text-slate-500">Dữ liệu nguồn trực tiếp từ 460.000 bản ghi trong kho dữ liệu</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search, Status Filter & Prominent "Xuất File JSON" Button -->
+          <div class="flex flex-wrap items-center gap-3">
+
+            <!-- Status Filter Dropdown -->
+            <select id="tableStatusFilter" onchange="refreshFlightTable()" class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#005f6e] transition-all cursor-pointer">
+              <option value="">Tất cả trạng thái</option>
+              <option value="completed">Đã hoàn thành</option>
+              <option value="cancelled">Bị hủy chuyến</option>
+              <option value="diverted">Chuyển hướng</option>
+            </select>
+
+            <!-- Search Input -->
+            <div class="relative w-64">
+              <input type="text" id="tableSearchInput" oninput="debounceSearch()" placeholder="Tìm mã sân bay, chuyến bay..." class="w-full bg-slate-50 border border-slate-300 rounded-xl pl-9 pr-3.5 py-2 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#005f6e] transition-all">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            </div>
+
+            <!-- PROMINENT EXPORT JSON BUTTON -->
+            <button onclick="exportJsonData()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white bg-[#005f6e] hover:bg-[#004c58] transition-all shadow-md shadow-[#005f6e]/20 active:scale-95">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              Xuất File JSON
+            </button>
+
+          </div>
+        </div>
+
+        <!-- Table Container with Sticky Header -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 custom-scroll max-h-[560px]">
+          <table class="w-full text-left text-xs font-sans">
+            <thead class="sticky-table-header text-slate-600 uppercase tracking-wider font-bold border-b border-slate-200 shadow-sm">
+              <tr>
+                <th class="px-4 py-3.5 text-[#005f6e] font-mono font-bold">MÃ CHUYẾN</th>
+                <th class="px-4 py-3.5 font-medium">NGÀY BAY</th>
+                <th class="px-4 py-3.5 font-medium">HÃNG (BÁN / KHAI THÁC)</th>
+                <th class="px-4 py-3.5 font-medium">SÂN BAY ĐI</th>
+                <th class="px-4 py-3.5 font-medium">SÂN BAY ĐẾN</th>
+                <th class="px-4 py-3.5 font-medium">KHUNG GIỜ</th>
+                <th class="px-4 py-3.5 font-medium">CỰ LY</th>
+                <th class="px-4 py-3.5 text-center font-medium">TRẠNG THÁI</th>
+              </tr>
+            </thead>
+            <tbody id="tableFlightBody" class="divide-y divide-slate-100 font-medium">
+              <!-- Dynamically populated rows -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 pt-3">
+          <div id="tableCounter" class="font-mono text-slate-600">Đang tải dữ liệu...</div>
+          <div class="flex items-center gap-2">
+            <button id="btnPrev" onclick="changePage(-1)" class="px-3.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm">
+              &larr; Trang trước
+            </button>
+            <span id="pageSpan" class="px-3 py-1 bg-slate-100 border border-slate-200 rounded-lg font-mono font-bold text-[#005f6e]">
+              1 / 1
+            </span>
+            <button id="btnNext" onclick="changePage(1)" class="px-3.5 py-1.5 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed shadow-sm">
+              Trang sau &rarr;
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto py-6 px-8 bg-white border-t border-slate-200 text-center text-xs text-slate-500">
+      FlightDW Aviation Operations Dashboard &bull; Xây dựng trên nền tảng FastAPI & SQL Server Star Schema &bull; Dữ liệu chuyến bay 2018 - 2022
+    </footer>
+
+  </div>
+
+  <!-- ================= 6. JAVASCRIPT LOGIC (INTACT & PRESERVED) ================= -->
+  <script>
+    lucide.createIcons();
+
+    // Live UTC Clock
+    function updateClock() {
+      const now = new Date();
+      const el = document.getElementById('atcTime');
+      if (el) el.textContent = now.toUTCString().slice(17, 25) + ' UTC';
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Sidebar Collapsible Toggle
+    let isSidebarCollapsed = false;
+    function toggleSidebar() {
+      isSidebarCollapsed = !isSidebarCollapsed;
+      const sidebar = document.getElementById('appSidebar');
+      const main = document.getElementById('mainContentWrapper');
+      const icon = document.getElementById('sidebarToggleIcon');
+      const textLabels = document.querySelectorAll('.sidebar-text-label');
+
+      if (isSidebarCollapsed) {
+        sidebar.classList.remove('w-64');
+        sidebar.classList.add('w-20');
+        main.classList.remove('ml-64');
+        main.classList.add('ml-20');
+        icon.classList.add('rotate-180');
+        textLabels.forEach(el => el.classList.add('hidden'));
+      } else {
+        sidebar.classList.remove('w-20');
+        sidebar.classList.add('w-64');
+        main.classList.remove('ml-20');
+        main.classList.add('ml-64');
+        icon.classList.remove('rotate-180');
+        textLabels.forEach(el => el.classList.remove('hidden'));
+      }
+    }
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    let activeTab = 'overview';
+    function switchTab(tabId) {
+      activeTab = tabId;
+      scrollToSection(`section-${tabId}`);
+    }
+
+    // Fast Preset Filter Helpers
+    function setFastYear(yr) {
+      const sel = document.getElementById('selYear');
+      if (sel) {
+        sel.value = yr;
+        applyGlobalFilters();
+      }
+    }
+
+    function setFastAirline(code) {
+      const sel = document.getElementById('selAirline');
+      if (sel) {
+        sel.value = code;
+        applyGlobalFilters();
+      }
+    }
+
+    let chartMonthlyInst = null;
+    let chartTopRoutesInst = null;
+    let chartTimeblockInst = null;
+    let chartCodeshareInst = null;
+
+    let pageNum = 1;
+    let pageSize = 14;
+    let searchDebounce = null;
+
+    // Load Filters
+    async function initFilters() {
+      try {
+        const res = await fetch('/api/filters');
+        const data = await res.json();
+        const ySel = document.getElementById('selYear');
+        if (ySel) {
+          data.years.forEach(y => {
+            const opt = document.createElement('option');
+            opt.value = y;
+            opt.textContent = `Năm ${y}`;
+            ySel.appendChild(opt);
+          });
+        }
+
+        const aSel = document.getElementById('selAirline');
+        if (aSel) {
+          data.airlines.forEach(a => {
+            const opt = document.createElement('option');
+            opt.value = a.code;
+            opt.textContent = `${a.code} (Hãng ID ${a.key})`;
+            aSel.appendChild(opt);
+          });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    // Refresh KPI & All Visuals
+    async function refreshData() {
+      const yEl = document.getElementById('selYear');
+      const aEl = document.getElementById('selAirline');
+      const year = yEl ? yEl.value : '';
+      const airline = aEl ? aEl.value : '';
+
+      let q = [];
+      if (year) q.push(`year=${year}`);
+      if (airline) q.push(`airline=${airline}`);
+      const qs = q.length ? '?' + q.join('&') : '';
+
+      // 1. Fetch KPIs
+      fetch(`/api/kpis${qs}`)
+        .then(r => r.json())
+        .then(k => {
+          const tEl = document.getElementById('kpiTotal');
+          if (tEl) tEl.textContent = k.total_flights.toLocaleString();
+
+          const cEl = document.getElementById('kpiCancelled');
+          if (cEl) cEl.textContent = k.cancelled.toLocaleString();
+
+          const crEl = document.getElementById('kpiCancelRate');
+          if (crEl) crEl.textContent = `${k.cancel_rate}%`;
+
+          const dEl = document.getElementById('kpiDiverted');
+          if (dEl) dEl.textContent = k.diverted.toLocaleString();
+
+          const drEl = document.getElementById('kpiDivertRate');
+          if (drEl) drEl.textContent = `${k.divert_rate}%`;
+
+          const rEl = document.getElementById('kpiRoutes');
+          if (rEl) rEl.textContent = k.total_routes.toLocaleString();
+
+          // Conditional Red highlight if cancellation rate > 3%
+          const cardCan = document.getElementById('cardCancelled');
+          const warnText = document.getElementById('cancelWarningText');
+          if (cardCan && warnText) {
+            if (k.cancel_rate > 3.0) {
+              cardCan.classList.add('border-rose-400', 'bg-rose-50/40');
+              warnText.innerHTML = `<span class="text-rose-600 font-bold">&Delta; Tỷ lệ > 3% [MỨC NGUY CƠ CAO]</span>`;
+            } else {
+              cardCan.classList.remove('border-rose-400', 'bg-rose-50/40');
+              warnText.innerHTML = `<span>Trong ngưỡng an toàn (&le; 3%)</span>`;
+            }
+          }
+        });
+
+      // 2. Monthly Trend Mixed Chart
+      fetch(`/api/monthly-trend${qs}`)
+        .then(r => r.json())
+        .then(renderMonthlyChart);
+
+      // 3. Top Routes
+      fetch(`/api/top-routes${qs}`)
+        .then(r => r.json())
+        .then(renderTopRoutesChart);
+
+      // 4. Timeblock
+      fetch(`/api/timeblocks`)
+        .then(r => r.json())
+        .then(renderTimeblockChart);
+
+      // 5. Codeshare
+      fetch(`/api/codeshare`)
+        .then(r => r.json())
+        .then(renderCodeshareChart);
+    }
+
+    // Render Mixed Composed Chart: Bar (Volume) + Line (Cancel Rate)
+    function renderMonthlyChart(data) {
+      const labels = data.map(d => d.month);
+      const volumes = data.map(d => d.total);
+      const rates = data.map(d => d.cancel_rate);
+
+      if (chartMonthlyInst) chartMonthlyInst.destroy();
+      const canvas = document.getElementById('canvasMonthlyTrend');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      chartMonthlyInst = new Chart(ctx, {
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'Tỷ Lệ Hủy Chuyến (%)',
+              data: rates,
+              borderColor: '#e11d48', // Rose 600
+              backgroundColor: 'rgba(225, 29, 72, 0.08)',
+              borderWidth: 2.5,
+              tension: 0.3,
+              fill: true,
+              yAxisID: 'y1',
+              pointBackgroundColor: '#e11d48',
+              pointRadius: (ctx) => {
+                const idx = ctx.dataIndex;
+                return labels[idx] === '2020-04' ? 6 : 2;
+              }
+            },
+            {
+              type: 'bar',
+              label: 'Sản Lượng Chuyến Bay',
+              data: volumes,
+              backgroundColor: 'rgba(0, 95, 110, 0.7)', // Deep Teal
+              hoverBackgroundColor: 'rgba(0, 95, 110, 0.9)',
+              borderRadius: 4,
+              yAxisID: 'y'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#475569', font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(15, 23, 42, 0.95)',
+              titleColor: '#38bdf8',
+              bodyFont: { family: 'JetBrains Mono' },
+              borderColor: '#334155',
+              borderWidth: 1
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 10 }, maxRotation: 45 },
+              grid: { color: 'rgba(226, 232, 240, 0.8)' }
+            },
+            y: {
+              position: 'left',
+              ticks: { color: '#005f6e', font: { family: 'JetBrains Mono', size: 10 } },
+              grid: { color: 'rgba(226, 232, 240, 0.8)' },
+              title: { display: true, text: 'SẢN LƯỢNG CHUYẾN', color: '#005f6e', font: { family: 'Plus Jakarta Sans', size: 10, weight: 'bold' } }
+            },
+            y1: {
+              position: 'right',
+              ticks: { color: '#e11d48', font: { family: 'JetBrains Mono', size: 10 }, callback: v => v + '%' },
+              grid: { drawOnChartArea: false },
+              title: { display: true, text: 'TỶ LỆ HỦY (%)', color: '#e11d48', font: { family: 'Plus Jakarta Sans', size: 10, weight: 'bold' } }
+            }
+          }
+        }
+      });
+    }
+
+    // Top 10 Routes Horizontal Chart
+    function renderTopRoutesChart(data) {
+      const labels = data.map(d => d.route);
+      const rates = data.map(d => d.cancel_rate);
+
+      if (chartTopRoutesInst) chartTopRoutesInst.destroy();
+      const canvas = document.getElementById('canvasTopRoutes');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      chartTopRoutesInst = new Chart(ctx, {
+        type: 'bar',
+        indexAxis: 'y',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Tỷ Lệ Hủy (%)',
+            data: rates,
+            backgroundColor: 'rgba(225, 29, 72, 0.75)',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ` Tỷ lệ hủy: ${ctx.raw}% (${data[ctx.dataIndex].cancelled}/${data[ctx.dataIndex].total} chuyến)`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#64748b', font: { family: 'JetBrains Mono' }, callback: v => v + '%' }, grid: { color: 'rgba(226, 232, 240, 0.8)' } },
+            y: { ticks: { color: '#1e293b', font: { family: 'JetBrains Mono', weight: 'bold' } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // Timeblock Area Chart
+    function renderTimeblockChart(data) {
+      const labels = data.map(d => d.timeblock);
+      const rates = data.map(d => d.cancel_rate);
+
+      if (chartTimeblockInst) chartTimeblockInst.destroy();
+      const canvas = document.getElementById('canvasTimeblock');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      chartTimeblockInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Tỷ Lệ Hủy (%)',
+            data: rates,
+            borderColor: '#0284c7', // Sky 600
+            backgroundColor: 'rgba(2, 132, 199, 0.12)',
+            fill: true,
+            borderWidth: 2,
+            tension: 0.35,
+            pointBackgroundColor: '#0284c7',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#475569', font: { family: 'Plus Jakarta Sans', weight: '600' } } }
+          },
+          scales: {
+            x: { ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 9 }, maxRotation: 90 }, grid: { color: 'rgba(226, 232, 240, 0.8)' } },
+            y: { ticks: { color: '#0284c7', font: { family: 'JetBrains Mono' }, callback: v => v + '%' }, grid: { color: 'rgba(226, 232, 240, 0.8)' } }
+          }
+        }
+      });
+    }
+
+    // Codeshare Comparison Chart
+    function renderCodeshareChart(data) {
+      const labels = data.map(d => d.airline);
+      const ownRates = data.map(d => d.own_cancel_rate || 0);
+      const partnerRates = data.map(d => d.partner_cancel_rate || 0);
+
+      if (chartCodeshareInst) chartCodeshareInst.destroy();
+      const canvas = document.getElementById('canvasCodeshare');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      chartCodeshareInst = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: 'Hãng Tự Khai Thác (%)',
+              data: ownRates,
+              backgroundColor: 'rgba(16, 185, 129, 0.8)', // Emerald
+              borderRadius: 4
+            },
+            {
+              label: 'Đối Tác Khai Thác (%)',
+              data: partnerRates,
+              backgroundColor: 'rgba(225, 29, 72, 0.8)', // Rose
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#475569', font: { family: 'Plus Jakarta Sans', weight: '600' } } }
+          },
+          scales: {
+            x: { ticks: { color: '#475569', font: { family: 'JetBrains Mono', weight: 'bold' } }, grid: { display: false } },
+            y: { ticks: { color: '#64748b', font: { family: 'JetBrains Mono' }, callback: v => v + '%' }, grid: { color: 'rgba(226, 232, 240, 0.8)' } }
+          }
+        }
+      });
+    }
+
+    // Refresh Table
+    async function refreshFlightTable() {
+      const stEl = document.getElementById('tableStatusFilter');
+      const scEl = document.getElementById('tableSearchInput');
+      const yEl = document.getElementById('selYear');
+      const aEl = document.getElementById('selAirline');
+
+      const status = stEl ? stEl.value : '';
+      const search = scEl ? scEl.value : '';
+      const year = yEl ? yEl.value : '';
+      const airline = aEl ? aEl.value : '';
+
+      let q = [`page=${pageNum}`, `limit=${pageSize}`];
+      if (status) q.push(`status=${status}`);
+      if (search) q.push(`search=${encodeURIComponent(search)}`);
+      if (year) q.push(`year=${year}`);
+      if (airline) q.push(`airline=${airline}`);
+
+      const tbody = document.getElementById('tableFlightBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = Array(5).fill(0).map(() => `
+        <tr class="animate-pulse border-b border-slate-100">
+          <td class="px-4 py-3"><div class="h-3.5 bg-slate-200 rounded w-16"></div></td>
+          <td class="px-4 py-3"><div class="h-3.5 bg-slate-200 rounded w-20"></div></td>
+          <td class="px-4 py-3"><div class="h-3.5 bg-slate-200 rounded w-24"></div></td>
+          <td class="px-4 py-3"><div class="h-3.5 bg-slate-200 rounded w-28"></div></td>
+          <td class="px-4 py-3"><div class="h-3.5 bg-slate-200 rounded w-28"></div></td>
+          <td class="px-4 py-3"><div class="h-3.5 bg-slate-200 rounded w-16"></div></td>
+          <td class="px-4 py-3"><div class="h-3.5 bg-slate-200 rounded w-14"></div></td>
+          <td class="px-4 py-3 text-center"><div class="h-5 bg-slate-200 rounded-full w-20 mx-auto"></div></td>
+        </tr>
+      `).join('');
+
+      try {
+        const res = await fetch(`/api/flights?${q.join('&')}`);
+        const data = await res.json();
+
+        if (!data.items || data.items.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400 font-mono">KHÔNG CÓ CHUYẾN BAY PHÙ HỢP VỚI BỘ LỌC</td></tr>`;
+          const tc = document.getElementById('tableCounter');
+          if (tc) tc.textContent = 'Hiển thị 0 kết quả';
+          return;
+        }
+
+        tbody.innerHTML = '';
+        data.items.forEach(row => {
+          let badge = '';
+          if (row.status === 'Completed') {
+            badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-sm">Hoàn Thành</span>`;
+          } else if (row.status === 'Cancelled') {
+            badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200 shadow-sm animate-pulse">Đã Hủy</span>`;
+          } else {
+            badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-sm">Chuyển Hướng</span>`;
+          }
+
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-slate-50 transition-colors border-b border-slate-100";
+          tr.innerHTML = `
+            <td class="px-4 py-3.5 font-bold font-mono text-[#005f6e]">${row.flight_no}</td>
+            <td class="px-4 py-3.5 text-slate-600">${row.date}</td>
+            <td class="px-4 py-3.5 text-slate-800 font-semibold">${row.airline}</td>
+            <td class="px-4 py-3.5 text-slate-700 font-medium">${row.origin}</td>
+            <td class="px-4 py-3.5 text-slate-700 font-medium">${row.dest}</td>
+            <td class="px-4 py-3.5 text-slate-500 font-mono">${row.dep_time}</td>
+            <td class="px-4 py-3.5 text-slate-500 font-mono">${row.distance}</td>
+            <td class="px-4 py-3.5 text-center">${badge}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        const start = (data.page - 1) * data.limit + 1;
+        const end = Math.min(data.page * data.limit, data.total_records);
+        const tc = document.getElementById('tableCounter');
+        if (tc) tc.textContent = `Hiển thị ${start.toLocaleString()} - ${end.toLocaleString()} trong tổng số ${data.total_records.toLocaleString()} chuyến`;
+
+        const ps = document.getElementById('pageSpan');
+        if (ps) ps.textContent = `${data.page} / ${data.total_pages.toLocaleString()}`;
+
+        const bp = document.getElementById('btnPrev');
+        if (bp) bp.disabled = data.page <= 1;
+
+        const bn = document.getElementById('btnNext');
+        if (bn) bn.disabled = data.page >= data.total_pages;
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-rose-500 font-medium">Lỗi khi tải dữ liệu lịch bay</td></tr>`;
+      }
+    }
+
+    function changePage(delta) {
+      pageNum += delta;
+      refreshFlightTable();
+    }
+
+    function debounceSearch() {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        pageNum = 1;
+        refreshFlightTable();
+      }, 350);
+    }
+
+    function applyGlobalFilters() {
+      pageNum = 1;
+      refreshData();
+      refreshFlightTable();
+    }
+
+    function resetFilters() {
+      const y = document.getElementById('selYear');
+      if (y) y.value = '';
+      const a = document.getElementById('selAirline');
+      if (a) a.value = '';
+      const st = document.getElementById('tableStatusFilter');
+      if (st) st.value = '';
+      const sc = document.getElementById('tableSearchInput');
+      if (sc) sc.value = '';
+      pageNum = 1;
+      refreshData();
+      refreshFlightTable();
+    }
+
+    async function exportJsonData() {
+      const y = document.getElementById('selYear');
+      const a = document.getElementById('selAirline');
+      const year = y ? y.value : '';
+      const airline = a ? a.value : '';
+      let q = ['limit=1000'];
+      if (year) q.push(`year=${year}`);
+      if (airline) q.push(`airline=${airline}`);
+
+      const res = await fetch(`/api/flights?${q.join('&')}`);
+      const json = await res.json();
+      const blob = new Blob([JSON.stringify(json.items, null, 2)], { type: 'application/json' });
+      const dlLink = document.createElement('a');
+      dlLink.href = URL.createObjectURL(blob);
+      dlLink.download = `FlightDW_Aviation_Export_${Date.now()}.json`;
+      dlLink.click();
+    }
+
+    // Init
+    initFilters();
+    refreshData();
+    refreshFlightTable();
+  </script>
+</body>
+</html>
